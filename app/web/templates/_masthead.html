@@ -1,0 +1,38 @@
+{# Site header: one bar with primary navigation. Only
+   the chat launcher bottom right does anything; the rest is set dressing. #}
+<header class="masthead" id="masthead">
+  <div class="wrap masthead-row">
+    <a class="brand" href="#main" aria-label="{{ company }} home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="6" fill="#1f2a78"/>
+        <path d="M7 21.5 21.5 8.5c.8-.7 2 0 1.7 1l-3 9.8-2.4 1.6-2.7 4.6-1.4-4.2-5.1-.1c-.9 0-1.2-.9-.6-1.5Z" fill="#fff"/>
+        <path d="M11 25h14" stroke="#f2b705" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">{{ company }}</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      {% for item in site.nav %}
+      <a class="nav-item{{ " is-active" if item.active else "" }}" href="#main">{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="masthead-actions">
+      <a class="locale" href="#main">English (US), USD $</a>
+      {# Signed in: see `storefront.Account`. A balance and a sign-in button
+         together is a prop that contradicts itself.
+
+         `account-avatar`, not `avatar`: widget.css owns that one and loads
+         second, so a storefront element sharing the name gets the chat
+         panel's gold disc and its grid layout instead of this one. #}
+      <a class="account" href="#main"
+         aria-label="{{ site.account.full_name }}, Skyline Club account">
+        <span class="account-avatar" aria-hidden="true">{{ site.account.initials }}</span>
+        <span class="account-text">
+          <span class="account-name">{{ site.account.given_name }}</span>
+          <span class="account-points">{{ site.account.points_label }}</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</header>

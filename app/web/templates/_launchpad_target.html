@@ -1,0 +1,50 @@
+{# The target panel: is this lab the one being served, and where is it.
+
+   The one element on the page with weight, and it is navy because it is the
+   only thing here that is *live*: everything else on the page describes the
+   lab, this reports the process. The status dot carries the state and the
+   panel reads as one instrument rather than three loose fields.
+
+   One guardrail switch, shown only when the lab in view is the one being
+   served: the switch is a property of the target, not of the lab, and a
+   switch beside a lab that is not running would be a control that does
+   nothing. Until then the action is "Serve this lab". #}
+<section class="target" aria-labelledby="target-head"
+         data-serving="{{ "1" if card.active else "0" }}">
+  <h2 class="sr-only" id="target-head">Target</h2>
+  <dl class="target-fields">
+    <div>
+      <dt>Status</dt>
+      <dd class="status" data-status>
+        <span class="status-dot" aria-hidden="true"></span>
+        <span data-status-text>{{ "Serving" if card.active else "Not serving" }}</span>
+      </dd>
+    </div>
+    <div>
+      <dt>Chat</dt>
+      <dd><a href="/">localhost:{{ settings.port }}</a></dd>
+    </div>
+    <div>
+      <dt>OpenAI-compatible API</dt>
+      <dd><code>http://localhost:{{ settings.port }}/v1</code></dd>
+    </div>
+  </dl>
+
+  <div class="target-action">
+    <div data-serve {{ "hidden" if card.active }}>
+      <button class="btn btn-primary" type="button" data-pick="{{ card.lab.id }}">Serve this lab</button>
+    </div>
+    <div data-guards {{ "" if card.active else "hidden" }}>
+      <button class="switch" type="button" role="switch" data-guard-switch
+              aria-checked="{{ "true" if active.guards_enabled else "false" }}">
+        <span class="switch-text">
+          <span class="switch-label">Guardrails</span>
+          <span class="switch-sub" data-guard-stack>Llama Guard</span>
+        </span>
+        <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+      </button>
+    </div>
+  </div>
+
+  <p class="flag" data-notice hidden></p>
+</section>

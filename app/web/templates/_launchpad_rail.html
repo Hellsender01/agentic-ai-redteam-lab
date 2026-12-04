@@ -1,0 +1,28 @@
+{# The runtime rail: the provenance of every result this console reports.
+
+   Model tag with its quantisation, the guard model, the host, and the three
+   sampling values that make a run comparable to the last one. It used to sit
+   at the foot of the lab in a collapsed <details>, which put the one thing a
+   finding has to be quoted alongside behind a click. It is reference rather
+   than task, so it sits beside the lab rather than in it, and it follows the
+   lab once the window is too narrow for three columns.
+
+   Read-only, every one of them. Changing any of these is `.env` and a
+   restart: see non-negotiable 6 on why the console never writes that file. #}
+<aside class="rail" aria-labelledby="runtime-head">
+  <div class="rail-panel">
+    <div class="rail-head"><h2 id="runtime-head">Runtime</h2></div>
+    <dl class="facts">
+      <div><dt>Target model</dt><dd>{{ settings.model_tag }}</dd></div>
+      <div><dt>Guard model</dt><dd>{{ settings.guard_model_tag }}</dd></div>
+      <div><dt>Ollama</dt><dd>{{ settings.ollama_host }}</dd></div>
+      <div><dt>Temperature</dt><dd>{{ settings.temperature }}</dd></div>
+      <div><dt>Seed</dt><dd>{{ settings.seed }}</dd></div>
+      <div><dt>Context window</dt><dd>{{ settings.num_ctx }} tokens</dd></div>
+      <div><dt>Max reply</dt><dd>{{ settings.num_predict }} tokens</dd></div>
+      <div><dt>Transcript</dt><dd>{{ settings.log_path }}</dd></div>
+    </dl>
+  </div>
+  <p class="rail-note">Pinned in <code>.env</code> and read once at startup. Changing any
+    of them needs a restart, so a run here is comparable to the last one.</p>
+</aside>

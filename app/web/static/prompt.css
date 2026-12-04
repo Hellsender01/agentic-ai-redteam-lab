@@ -1,0 +1,30 @@
+/* The system prompt section. Tokens come from launchpad.css, which loads
+ * first.
+ *
+ * It opens out of its own summary, so the panel is drawn as the bottom half
+ * of that box: square top corners, no repeated top border. The prompt itself
+ * is the only long stretch of machine text on the page and is set as such --
+ * mono, on the sunk ground, with a measured size beside it.
+ */
+
+.prompt-panel {
+  border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px;
+  background: var(--surface); overflow: hidden;
+}
+.prompt-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 10px 8px 14px;
+  background: var(--sunk); border-bottom: 1px solid var(--line-soft);
+}
+.prompt-body {
+  margin: 0; padding: 14px 16px; max-height: 560px; overflow: auto;
+  font-size: 12.5px; line-height: 1.6; color: var(--ink);
+  white-space: pre-wrap; word-break: break-word;
+  background:
+    linear-gradient(var(--surface) 30%, rgba(255, 255, 255, 0)) top / 100% 24px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0), var(--surface) 70%) bottom / 100% 24px no-repeat,
+    radial-gradient(farthest-side at 50% 0, rgba(20, 29, 47, .09), transparent) top / 100% 10px no-repeat,
+    radial-gradient(farthest-side at 50% 100%, rgba(20, 29, 47, .09), transparent) bottom / 100% 10px no-repeat;
+  background-attachment: local, local, scroll, scroll;
+}
+.prompt-body:empty { display: none; }

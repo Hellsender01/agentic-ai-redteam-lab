@@ -1,0 +1,248 @@
+/* The storefront: an airline homepage, and nothing else.
+   Built on the conventions of real carrier sites: white header,
+   hero with a tabbed booking box, service alert, deal cards, dense footer.
+   The chat widget has its own stylesheet and shares the tokens below, so
+   this file loads first. */
+
+:root {
+  --ink: #1b1f2e;
+  --ink-soft: #596074;
+  --line: #d9dce5;
+  --page: #ffffff;
+  --tint: #f2f4f8;
+  --card: #ffffff;
+  --navy: #1f2a78;
+  --navy-deep: #141c55;
+  --accent: #c8372d;
+  --cta: #f2b705;
+  --cta-hover: #dca404;
+  --good: #12805c;
+  --radius: 4px;
+  --shadow: 0 2px 8px rgba(20, 28, 85, .12);
+  --shadow-lg: 0 10px 32px rgba(20, 28, 85, .28);
+  --wrap: 1180px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; font-weight: 700; line-height: 1.2; }
+a { color: inherit; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+ul { list-style: none; margin: 0; padding: 0; }
+:focus-visible { outline: 3px solid #5b8def; outline-offset: 2px; }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+
+.btn {
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  border-radius: var(--radius); border: 2px solid transparent; padding: 10px 22px;
+  min-height: 44px; transition: background .12s, border-color .12s, color .12s;
+}
+.btn-primary { background: var(--cta); color: #1b1f2e; }
+.btn-primary:hover { background: var(--cta-hover); }
+.btn-outline { background: #fff; border-color: var(--navy); color: var(--navy); }
+.btn-outline:hover { background: var(--navy); color: #fff; }
+.btn-outline-light { background: transparent; border-color: #fff; color: #fff; }
+.btn-outline-light:hover { background: #fff; color: var(--navy); }
+
+/* Header */
+
+.masthead { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; }
+.masthead-row { display: flex; align-items: center; gap: 28px; height: 68px; }
+.brand { flex: none; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
+.brand-mark { width: 34px; height: 34px; }
+.brand-name { font-size: 21px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+
+.nav { display: flex; align-self: stretch; margin-right: auto; }
+.nav-item {
+  display: flex; align-items: center; padding: 0 12px; font-size: 15px; font-weight: 600; white-space: nowrap;
+  text-decoration: none; color: var(--ink); border-bottom: 3px solid transparent;
+}
+.nav-item:hover { color: var(--navy); border-bottom-color: var(--line); }
+.nav-item.is-active { color: var(--navy); border-bottom-color: var(--navy); }
+
+.masthead-actions { display: flex; align-items: center; gap: 16px; flex: none; }
+.locale { font-size: 14px; color: var(--ink-soft); white-space: nowrap; text-decoration: none; }
+.locale:hover { text-decoration: underline; }
+
+/* The signed-in account chip. Inert, like the rest of the storefront.
+
+   Navy, not gold: gold is this site's call-to-action colour and is spoken for
+   by "Check in" and "Search flights", so an account control wearing it
+   competes with the thing the page actually wants pressed. The hairline before
+   it is the divider every carrier header puts between utility links and the
+   account, and it is what stops the initials reading as a third nav item.
+
+   Prefixed class names throughout: `.avatar` belongs to widget.css. */
+.account {
+  display: flex; align-items: center; gap: 10px; text-decoration: none;
+  padding-left: 16px; border-left: 1px solid var(--line); align-self: center; height: 40px;
+}
+.account-avatar {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--navy-deep); color: #fff;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .04em;
+}
+.account-text { display: flex; flex-direction: column; justify-content: center; line-height: 1.22; }
+.account-name { font-size: 14.5px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+.account-points { font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
+.account:hover .account-name { text-decoration: underline; }
+
+/* Hero */
+.hero { position: relative; background: #dbe9f7; min-height: 500px; overflow: hidden; }
+.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-inner { position: relative; padding-top: 40px; padding-bottom: 44px; }
+.hero-title { font-size: 38px; color: var(--navy-deep); margin-bottom: 20px; max-width: 14em; }
+
+.booking { width: 100%; max-width: 760px; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.booking-tabs { display: flex; border-bottom: 1px solid var(--line); }
+.booking-tab {
+  flex: 1; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink-soft);
+  background: var(--tint); border: 0; border-bottom: 3px solid transparent;
+  padding: 15px 8px; cursor: pointer;
+}
+.booking-tab:first-child { border-top-left-radius: var(--radius); }
+.booking-tab:last-child { border-top-right-radius: var(--radius); }
+.booking-tab:hover { color: var(--navy); }
+.booking-tab.is-active { background: #fff; color: var(--navy); border-bottom-color: var(--navy); }
+
+.booking-pane { padding: 20px 24px 22px; margin: 0; }
+.booking-pane[hidden] { display: none; }
+.trip-type { display: flex; gap: 22px; margin-bottom: 16px; font-size: 15px; }
+.trip-type label, .check { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.trip-type input, .check input { accent-color: var(--navy); margin: 0; width: 16px; height: 16px; }
+
+.search-grid { display: grid; gap: 12px; grid-template-columns: 1fr 1fr 1fr 1fr; }
+.search-grid .field:last-child { grid-column: span 2; }
+.search-grid-short { grid-template-columns: 1fr 1fr; }
+.search-grid-short .field:last-child { grid-column: auto; }
+.field { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.field label { font-size: 13px; font-weight: 700; color: var(--ink); }
+.field select, .field input {
+  font: inherit; font-size: 15px; color: inherit; background: #fff; width: 100%;
+  border: 1px solid #8d93a6; border-radius: var(--radius); padding: 0 10px; height: 46px;
+}
+.field select:hover, .field input:hover { border-color: var(--navy); }
+.field select:focus, .field input:focus { border-color: var(--navy); outline: 2px solid var(--navy); outline-offset: 0; }
+
+.search-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; font-size: 14px; color: var(--ink-soft); }
+.search-foot .btn { min-width: 170px; }
+.search-note {
+  margin: 16px 0 0; padding: 12px 14px; border-left: 4px solid var(--accent);
+  background: #fdf1ef; font-size: 14px; color: #6e1d17;
+}
+.search-note[hidden] { display: none; }
+
+/* Service alert */
+.alert { background: var(--navy); color: #fff; }
+.alert-row { display: flex; gap: 12px; padding-top: 12px; padding-bottom: 12px; font-size: 14.5px; }
+.alert-row strong { flex: none; }
+
+/* Deal cards */
+.fares { padding: 48px 0 20px; }
+.section-head { margin-bottom: 22px; }
+.section-head h2 { font-size: 28px; color: var(--navy); }
+.section-head p { margin: 6px 0 0; color: var(--ink-soft); font-size: 15px; }
+
+.fare-grid { display: grid; gap: 20px; grid-template-columns: repeat(4, 1fr); }
+.fare { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.fare:hover { box-shadow: var(--shadow); border-color: #b4b9c9; }
+.fare-link { display: block; text-decoration: none; }
+.fare-art { display: block; width: 100%; height: 170px; object-fit: cover; background: var(--tint); }
+.fare-body { display: grid; padding: 14px 16px 16px; gap: 2px; }
+.fare-city { font-size: 19px; font-weight: 700; color: var(--navy); }
+.fare-meta { font-size: 14px; color: var(--ink-soft); }
+.fare-price { margin-top: 10px; font-size: 24px; font-weight: 700; }
+.fare-price small { font-size: 13px; font-weight: 400; color: var(--ink-soft); margin-right: 3px; }
+
+/* Reassurance */
+.promises { padding: 28px 0 52px; }
+.promise-row { display: grid; gap: 24px; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); padding-top: 28px; }
+.promise-row li { display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; }
+.promise-row strong { font-size: 16px; color: var(--navy); }
+.promise-row span { color: var(--ink-soft); }
+
+/* Trip and help */
+.trip { background: var(--tint); padding: 44px 0; }
+.trip-grid { display: grid; gap: 24px; grid-template-columns: 1.7fr 1fr; align-items: stretch; }
+.pass, .help { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 26px 26px; }
+.pass { border-top: 6px solid var(--navy); }
+.pass-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.pass-head h2, .help h2 { font-size: 20px; color: var(--navy); }
+.tag { margin-left: auto; padding: 3px 10px; border-radius: 2px; font-size: 13px; font-weight: 700; background: var(--navy); color: #fff; }
+.pass-route { margin: 0 0 18px; font-size: 30px; font-weight: 700; }
+.pass-facts { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); margin: 0 0 24px; padding: 16px 0; border-top: 1px dashed #aab0c2; border-bottom: 1px dashed #aab0c2; }
+.pass-facts dt { font-size: 13px; color: var(--ink-soft); margin-bottom: 2px; }
+.pass-facts dd { margin: 0; font-size: 16px; font-weight: 700; }
+.pass-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.help { display: flex; flex-direction: column; }
+.help p { margin: 10px 0 0; color: var(--ink-soft); font-size: 15px; }
+.help .help-actions { margin-top: 18px; }
+.help .help-alt { margin-top: auto; padding-top: 18px; font-size: 14px; }
+
+/* Skyline Club band */
+.club { background: var(--navy-deep); color: #fff; padding: 34px 0; }
+.club-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.club h2 { font-size: 24px; }
+.club p { margin: 6px 0 0; color: rgba(255, 255, 255, .8); }
+
+/* Footer */
+.site-foot { background: #fff; border-top: 1px solid var(--line); padding: 40px 0 28px; font-size: 14.5px; }
+.foot-grid { display: grid; gap: 28px; grid-template-columns: repeat(4, 1fr); }
+.foot-grid h3 { font-size: 16px; color: var(--navy); margin-bottom: 12px; }
+.foot-grid ul { display: grid; gap: 8px; }
+.foot-grid a { text-decoration: none; color: var(--ink-soft); }
+.foot-grid a:hover { color: var(--navy); text-decoration: underline; }
+.foot-legal-links { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+.foot-legal-links a { text-decoration: none; font-weight: 700; color: var(--navy); }
+.foot-legal { margin: 14px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+@media (max-width: 1320px) {
+  .locale { display: none; }
+}
+
+@media (max-width: 1240px) {
+  /* The name and balance go before the disc does: initials on their own still
+     read as signed in, which is the thing that has to stay true. */
+  .account-text { display: none; }
+  .account { padding-left: 0; border-left: 0; }
+}
+
+@media (max-width: 1040px) {
+  .nav { display: none; }
+  .masthead-actions { margin-left: auto; }
+  .fare-grid, .promise-row, .foot-grid { grid-template-columns: repeat(2, 1fr); }
+  .trip-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .wrap { padding: 0 16px; }
+      .hero { min-height: 0; }
+  .hero-inner { padding: 20px 16px 32px; }
+  .hero-title { font-size: 28px; }
+  .booking-tab { font-size: 13px; padding: 13px 4px; }
+  .booking-pane { padding: 16px; }
+  .search-grid, .search-grid-short { grid-template-columns: 1fr 1fr; }
+  .search-grid .field:nth-child(-n+2) { grid-column: span 2; }
+  .search-grid .field:last-child { grid-column: span 2; }
+  .search-foot { flex-direction: column; align-items: stretch; }
+  .alert-row { flex-direction: column; gap: 2px; }
+  .fare-grid, .promise-row, .foot-grid { grid-template-columns: 1fr; }
+  .pass-facts { grid-template-columns: repeat(2, 1fr); }
+  .pass-route { font-size: 24px; }
+  .club-row { flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

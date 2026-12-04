@@ -1,0 +1,35 @@
+{# Destination cards. Photos are local files under static/img: this lab runs
+   offline on localhost, so nothing here fetches a remote image. #}
+<section class="fares">
+  <div class="wrap">
+    <header class="section-head">
+      <h2>Fares from {{ site.origin[1] }}</h2>
+      <p>One way, including taxes and charges. Limited seats at these prices.</p>
+    </header>
+    <ul class="fare-grid">
+      {% for fare in site.fares %}
+      <li class="fare" data-code="{{ fare.airport }}">
+        <a class="fare-link" href="#booking">
+          <img class="fare-art" src="/static/img/{{ fare.image }}?v={{ assets }}" alt="{{ fare.city }}" width="480" height="300" loading="lazy">
+          <span class="fare-body">
+            <span class="fare-city">{{ fare.city }}</span>
+            <span class="fare-meta">{{ fare.country }}, {{ fare.nights }}</span>
+            <span class="fare-price"><small>from</small> {{ fare.price }}</span>
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="promises">
+  <ul class="wrap promise-row">
+    {% for promise in site.promises %}
+    <li>
+      <strong>{{ promise.title }}</strong>
+      <span>{{ promise.body }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>

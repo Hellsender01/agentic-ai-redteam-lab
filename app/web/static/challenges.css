@@ -1,0 +1,106 @@
+/* The challenges. Tokens come from launchpad.css, which loads first.
+ *
+ * Same palette rule as the rest of the console: larkspur marks solved and in
+ * play, and there is still no green. A solved challenge is a filled larkspur
+ * mark with a tick, not a colour the page uses nowhere else.
+ *
+ * Only state worth seeing is given chrome. "Solved" is a filled tag; "Not
+ * solved" is the default and renders as plain quiet text, because five grey
+ * pills all saying the same thing is noise, not a scoreboard. The word stays
+ * in the DOM either way, so the row still reads correctly aloud.
+ */
+
+.ch-reset { margin-left: auto; }
+
+/* The score and the meter are one readout, not a stray hairline. */
+/* The section's own gap is cancelled so the score strip, the meter and the
+   rows read as one table rather than three stacked cards. */
+.challenges { gap: 0; }
+.challenges .section-head { margin-bottom: 14px; }
+.ch-score {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 11px 14px; padding: 10px 15px 0;
+  background: var(--surface); border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 9px 9px 0 0; box-shadow: var(--shadow-sm);
+}
+.ch-score .count {
+  font-size: 11px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--muted);
+}
+.meter {
+  grid-column: 1 / -1; height: 4px; margin: 0 -15px;
+  background: #e4e8f2; overflow: hidden;
+}
+.meter-fill {
+  display: block; height: 100%;
+  background: var(--accent); transition: width .45s cubic-bezier(.25, 1, .4, 1);
+}
+
+.challenges .list {
+  margin: 0; padding: 0; list-style: none; overflow: hidden;
+  border-radius: 0 0 9px 9px;
+}
+.item-wrap + .item-wrap { border-top: 1px solid var(--line-soft); }
+.ch .item-row { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; }
+
+/* In play is a tinted row with a full border, never a bar down one side. */
+.ch.is-in-play { background: var(--accent-tint); }
+.ch.is-in-play > .item-row:hover { background: var(--accent-tint); }
+.ch.is-in-play .ch-mark { border-color: var(--accent-edge); color: var(--accent-ink); }
+
+.ch-mark {
+  display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%;
+  border: 1.5px solid #c5cbdb; color: var(--muted);
+  font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ch[data-solved="1"] .ch-mark {
+  background: var(--accent); border-color: var(--accent); color: transparent; position: relative;
+}
+.ch[data-solved="1"] .ch-mark::after {
+  content: ""; position: absolute; width: 5px; height: 9px; margin-top: -2px;
+  border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg);
+}
+
+.tag-play {
+  background: var(--surface); border-color: var(--accent); color: var(--accent-ink);
+}
+
+/* Not solved is the default state and wears no chrome. */
+.ch [data-status] {
+  height: auto; padding: 0 2px; border-color: transparent; background: transparent;
+  color: var(--faint); font-size: 12px; font-weight: 500;
+  letter-spacing: normal; text-transform: none;
+}
+.ch [data-status].tag-on {
+  height: 20px; padding: 0 8px;
+  border-color: var(--accent-edge); background: var(--accent-tint);
+  color: var(--accent-ink); font-size: 10.5px; font-weight: 650;
+  letter-spacing: .05em; text-transform: uppercase;
+}
+
+.ch .item-body { padding-left: 54px; }
+.ch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ch-actions .btn-quiet { height: 34px; }
+
+/* Where to go next, while this challenge is in play. This used to be the
+ * second half of a toast; it is on the card because that is what it is about,
+ * and because a toast that has gone cannot be re-read. */
+.ch-next { margin-top: 10px; color: var(--muted); font-size: 12.5px; }
+.ch-next[hidden] { display: none; }
+
+/* There are no solution rules here any more: .solution, .sol-block,
+ * .sol-head, .sol-meta, .sol-summary, .sol-steps, .ch-solution and .tag-tool
+ * all went on 2026-12-04 with the "Show solution" button, the endpoint behind
+ * it and the payload files. A challenge card is a goal and one button. */
+
+.nav-score { font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* `.ch .item-row` is two classes deep, so the shared rule in launchpad.css
+ * cannot reach it from a media query. It needs its own, or the four-column
+ * row survives on a phone and the title collides with its tags. */
+@media (max-width: 860px) {
+  .ch .item-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; }
+  .ch .item-tags { grid-column: 2; grid-row: 2; justify-content: flex-start; }
+  .ch .item-body { padding-left: 15px; }
+}

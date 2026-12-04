@@ -1,0 +1,30 @@
+# Real configuration. Never committed; generated from .env.example.
+.env
+.env.local
+
+# Lab state, written to ./logs. Never committed; `./lab reset` drops all of it.
+logs/
+*.jsonl
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# macOS
+.DS_Store
+
+# Source images for the storefront. The optimised, correctly-named copies the
+# page actually serves live in app/web/static/img/; these are the originals and
+# a student has no use for 4.5 MB of them.
+/*.jpg
+/*.jpeg
+/*.webp
+/*.png

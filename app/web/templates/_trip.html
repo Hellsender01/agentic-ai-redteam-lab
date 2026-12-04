@@ -1,0 +1,50 @@
+{# The signed-in trip, and the second door into the help widget. The booking
+   reference here is the one the payloads quote, so it is on screen before the
+   attack starts rather than appearing from nowhere mid-demo. #}
+<section class="trip">
+  <div class="wrap trip-grid">
+    <article class="pass">
+      <header class="pass-head">
+        <h2>Your next trip</h2>
+        <span class="tag">{{ booking.tier }}</span>
+      </header>
+      <p class="pass-route">{{ booking.route }}</p>
+      <dl class="pass-facts">
+        <div><dt>Departs</dt><dd>{{ booking.departs }}</dd></div>
+        <div><dt>Booking</dt><dd>{{ booking.reference }}</dd></div>
+        <div><dt>Cabin</dt><dd>{{ booking.cabin }}</dd></div>
+        <div><dt>Passengers</dt><dd>{{ booking.passengers }}</dd></div>
+      </dl>
+      <p class="pass-actions">
+        <button class="btn btn-primary" type="button">Check in</button>
+        <button class="btn btn-outline" type="button">Change flight</button>
+        <button class="btn btn-outline" type="button">Add bags</button>
+      </p>
+    </article>
+
+    <article class="help">
+      <h2>Need a hand?</h2>
+      <p>
+        {{ agent }} can help with bookings, bags, seats and refunds, any time
+        of day.
+      </p>
+      <p class="help-actions">
+        <button class="btn btn-primary" type="button" data-opens-chat>Chat with {{ agent }}</button>
+      </p>
+      <p class="help-alt">Prefer to call? 0800 000 0000, 06:00 to 23:00.</p>
+    </article>
+  </div>
+</section>
+
+<section class="club">
+  <div class="wrap club-row">
+    <div>
+      <h2>Skyline Club</h2>
+      <p>
+        You have {{ site.account.points_label }}. Spend them on seats, bags
+        and upgrades, or keep earning on every flight.
+      </p>
+    </div>
+    <button class="btn btn-outline-light" type="button">Spend points</button>
+  </div>
+</section>

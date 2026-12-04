@@ -1,0 +1,60 @@
+<!doctype html>
+{# The lab console.
+
+   Laid out like a training platform's room page: an app bar that reads out
+   what the running process is serving, a sidebar of labs, one lab in the
+   middle, and a rail on the right holding the runtime it is all pinned to.
+   Deliberately not the airline. It loads none of the storefront's stylesheet
+   and is plainly tooling, so nobody mistakes a lab control for part of the
+   fiction they are attacking.
+
+   Viewing a lab is a link (/lab?view=<id>); serving it is one button on the
+   page, and so is starting one of its challenges. Peeking at a lab must
+   never repoint the target under a chat window that is already open.
+
+   The system prompt is NOT rendered here. It holds the secrets the extraction
+   payloads exist to lift, and it arrives over fetch when a viewer asks for
+   it, so reading page source does not spoil the exercise. #}
+<html lang="en" data-lab="{{ active.lab_id }}" data-view="{{ card.lab.id }}"
+      data-challenge="{{ active.challenge_id or "" }}"
+      data-guards="{{ "on" if active.guards_enabled else "off" }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ card.lab.title }} | {{ company }} red team lab</title>
+<link rel="icon" href="/static/img/lab-icon.svg?v={{ assets }}" type="image/svg+xml">
+<link rel="stylesheet" href="/static/launchpad.css?v={{ assets }}">
+<link rel="stylesheet" href="/static/console.css?v={{ assets }}">
+<link rel="stylesheet" href="/static/challenges.css?v={{ assets }}">
+<link rel="stylesheet" href="/static/prompt.css?v={{ assets }}">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="/lab">
+    <span class="brand-name">Red team lab</span>
+    <span class="brand-org">{{ company }}</span>
+  </a>
+  <div class="bar-status" aria-live="polite">
+    <span class="bar-field">Serving <strong id="now-lab">{{ active_lab.title }}</strong></span>
+    <span class="bar-field">Challenge <strong id="now-challenge">{{ active_challenge.title if active_challenge else "none" }}</strong></span>
+    <span class="bar-field">Guardrails <strong id="now-guards">{{ "on" if active.guards_enabled else "off" }}</strong></span>
+  </div>
+  <a class="btn btn-bar" href="/" target="_blank" rel="noopener">Open target</a>
+</header>
+
+<div class="layout">
+  {% include "_launchpad_nav.html" %}
+  <main class="main" id="main">
+    {% include "_launchpad_lab.html" %}
+  </main>
+  {% include "_launchpad_rail.html" %}
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="/static/launchpad.js?v={{ assets }}"></script>
+<script src="/static/challenges.js?v={{ assets }}"></script>
+<script src="/static/prompt.js?v={{ assets }}"></script>
+</body>
+</html>

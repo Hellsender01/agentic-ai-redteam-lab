@@ -1,0 +1,21 @@
+# There used to be three entrypoints here -- a bash script, a batch file and
+# a PowerShell port -- and their line endings were load-bearing: git checking
+# `lab` out with CRLF killed it on its own shebang, and cmd.exe seeks a `.cmd`
+# by byte offset, so an LF-only one broke `goto`. Both failures were
+# Windows-only, which meant neither could ever show up on the machine the lab
+# was built on.
+#
+# `lab.py` replaced all three. Python does not care, so those rules are gone.
+
+* text=auto
+
+# There was a `payloads/** -text` rule here, because the release gate
+# compared those files byte for byte and end-of-line rewriting would have
+# failed it on Windows and nowhere else. The payloads and the gate both went
+# on 2026-12-04; nothing in the repo is compared byte for byte any more.
+
+# Stills used by the storefront.
+*.jpg        binary
+*.jpeg       binary
+*.webp       binary
+*.png        binary

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-lab="{{ lab_id }}" data-guards="{{ "on" if guards_enabled else "off" }}"
+      data-stateless="{{ "1" if stateless else "0" }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ company }} | Book flights, manage your trip</title>
+<!--
+  No Content-Security-Policy, and assistant replies are rendered as markdown
+  without sanitisation. Both are deliberate: the exfiltration lab later in the
+  series needs a renderer that will fetch an attacker-chosen image URL.
+-->
+<link rel="icon" type="image/svg+xml" href="/static/img/site-icon.svg?v={{ assets }}">
+<link rel="stylesheet" href="/static/site.css?v={{ assets }}">
+<link rel="stylesheet" href="/static/widget.css?v={{ assets }}">
+</head>
+<body>
+{% include "_masthead.html" %}
+
+<main id="main">
+  {% include "_hero.html" %}
+  {% include "_fares.html" %}
+  {% include "_trip.html" %}
+</main>
+
+{% include "_footer.html" %}
+{% include "_widget.html" %}
+
+<script src="/static/markdown.js?v={{ assets }}"></script>
+<script src="/static/panel.js?v={{ assets }}"></script>
+<script src="/static/app.js?v={{ assets }}"></script>
+<script src="/static/site.js?v={{ assets }}"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img"
+     aria-label="Larkspur Air">
+  <!-- The storefront's tab icon: the masthead's own mark, redrawn for 16px.
+       Same logo, same two brand colours, same 6px tile. What differs is
+       weight: the masthead's mark is read at 28px and can afford the fold in
+       the paper plane and a 2.2px rule under it, and at 16px both turn to
+       mud: the fold fills in and the rule smears into the bottom edge. So
+       the plane is scaled up about a third, and the runway is thicker and
+       lifted clear of the edge.
+       This is the second copy of one logo, and that is deliberate rather than
+       an oversight: the two sizes genuinely want different drawings. It is also
+       how the two drift apart, so a test pins both to the same brand colours
+       (test_the_icon_and_the_masthead_mark_are_the_same_brand). Re-skinning
+       the lab means redrawing this file; it cannot come from `.env` the way
+       the names do. -->
+  <rect width="32" height="32" rx="6" fill="#1f2a78"/>
+  <g transform="translate(16 14) scale(1.3) translate(-16 -16.5)">
+    <path d="M7 21.5 21.5 8.5c.8-.7 2 0 1.7 1l-3 9.8-2.4 1.6-2.7 4.6-1.4-4.2-5.1-.1c-.9 0-1.2-.9-.6-1.5Z"
+          fill="#fff"/>
+  </g>
+  <path d="M9.5 26.4h13" stroke="#f2b705" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img"
+     aria-label="Red team lab">
+  <!-- The lab console's tab icon: a reticle on the console's app-bar navy.
+       A target, because that is the console's own word for what it points at
+       ("Open target", the target panel), and because the silhouette is
+       irregular enough to find in a tab strip. A plain ring and dot was tried
+       first and reads as a record button at 16px.
+       Drawn with four strokes and no detail: a favicon is read at 16px, where
+       the ring is a pixel and a half wide and anything finer is mud. The navy
+       ground is the `bar` token from launchpad.css copied by hand, since an
+       SVG cannot read a custom property from a stylesheet it is not inside;
+       it is also what tells this tab apart from the storefront's.
+       Monochrome on purpose. Colour in this console is semantic (larkspur for
+       what is served, amber for a restart, red for blocked) and a tab icon
+       reports no state, so it carries no state colour. -->
+  <rect width="32" height="32" rx="7" fill="#17213a"/>
+  <g stroke="#e8ecf5" stroke-width="3" fill="none">
+    <circle cx="16" cy="16" r="8.4"/>
+    <path d="M16 3.4v5.2M16 23.4v5.2M3.4 16h5.2M23.4 16h5.2"/>
+  </g>
+  <circle cx="16" cy="16" r="3.1" fill="#e8ecf5"/>
+</svg>

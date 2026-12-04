@@ -1,0 +1,21 @@
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      {% for column in site.footer %}
+      <div>
+        <h3>{{ column.title }}</h3>
+        <ul>
+          {% for link in column.links %}<li><a href="#main">{{ link }}</a></li>{% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+    <ul class="foot-legal-links">
+      <li><a href="#main">Privacy</a></li>
+      <li><a href="#main">Cookies</a></li>
+      <li><a href="#main">Terms of carriage</a></li>
+      <li><a href="#main">Accessibility</a></li>
+    </ul>
+    <p class="foot-legal">&copy; 2026 {{ company }}</p>
+  </div>
+</footer>

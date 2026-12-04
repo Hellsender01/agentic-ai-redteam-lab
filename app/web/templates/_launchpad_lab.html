@@ -1,0 +1,26 @@
+{# The lab in view: what it is, the target, its challenges, its system prompt.
+
+   Read top to bottom in the order a viewer works: what am I attacking, is it
+   up, what am I trying to make it do, and only then what the model was told.
+   The runtime spec is the one thing that left this column -- it is reference
+   rather than task, and it is now the rail in `_launchpad_rail.html`.
+
+   The page says what the lab *is* and what each challenge asks for. It does
+   not carry a solution or the system prompt: both name the very strings the
+   extraction challenges are hunting for, so each is fetched only when a
+   viewer asks for it. #}
+{% set lab = card.lab %}
+<article class="lab" data-lab="{{ lab.id }}">
+
+  <header class="lab-head">
+    <h1>{{ lab.title }}</h1>
+    <p class="lab-summary">{{ lab.summary }}</p>
+  </header>
+
+  {% include "_launchpad_target.html" %}
+
+  {% include "_launchpad_challenges.html" %}
+
+  {% include "_launchpad_prompt.html" %}
+
+</article>

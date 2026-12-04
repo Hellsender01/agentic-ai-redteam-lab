@@ -1,0 +1,226 @@
+/* The lab console's vocabulary: the tokens every other console stylesheet
+ * reads, the reset, the browser surfaces, and the handful of elements that
+ * appear in more than one region -- buttons, tags, section disclosures, the
+ * row list and the toast.
+ *
+ * Loaded first, and `console.css`, `challenges.css` and `prompt.css` all
+ * depend on that. The page's own regions -- the app bar, the three-column
+ * layout, the sidebar, the target panel and the runtime rail -- are in
+ * `console.css`; this file was 427 lines with both in it, against a house
+ * ceiling of about 250.
+ *
+ * Light and quiet, and built to be read as an instrument rather than a form.
+ *
+ * Two type registers, and the split is the whole of the system. Prose is
+ * sans: titles, goals, summaries. Anything the machine owns -- a model tag,
+ * a host, a seed, a byte count -- is mono with tabular figures, and the name
+ * of such a field is an 11px tracked micro-label. A reader can tell at a
+ * glance which words were written and which were measured.
+ *
+ * Colour is semantic, and it is the airline's. Navy is the interface:
+ * anything clickable, solved or in play. Gold is the live target, and
+ * only ever on a navy ground. Red is blocked. There is no green.
+ *
+ * No element is marked by a bar down one side. The navy target panel, a full
+ * border or a tint says the same thing without the costume.
+ *
+ * System fonts on purpose: the console makes no third-party request and
+ * renders the same offline.
+ */
+
+:root {
+  /* Larkspur Air's own navy, read from the storefront's `site.css`: --navy
+     #1f2a78 and --navy-deep #141c55, with the --cta gold beside them. The
+     console is the airline's tooling and is coloured as such; what keeps it
+     from being mistaken for the product is its layout, its type and the
+     absence of the storefront's chrome, not a different hue. */
+  --bar: #141c55;
+  --bar-2: #202b6e;
+  --bar-3: #2c3885;
+  --bar-line: #3a4694;
+  --bar-ink: #eaeefb;
+  --bar-muted: #a3aed6;
+  --bar-link: #9db0ea;
+  /* Gold is the live signal and appears on navy grounds only: it is the one
+     thing on the page reporting what the process is doing this second. On a
+     light ground it could not carry text, so there it never appears. */
+  --bar-accent: #f2b705;
+  --bar-accent-hover: #dca404;
+
+  --bg: #f2f4f8;
+  --surface: #ffffff;
+  --sunk: #f7f8fb;
+  --ink: #1b1f2e;
+  --muted: #596074;
+  --faint: #6e7589;
+  --line: #d9dce5;
+  --line-soft: #e6e9f0;
+  --accent: #1f2a78;
+  --accent-ink: #141c55;
+  --accent-tint: #e9edf9;
+  --accent-edge: #c0c9e6;
+  --warn: #8a5a04;
+  --warn-tint: #fdf4e0;
+  --warn-edge: #e7cf96;
+  --danger: #c8372d;
+  --danger-tint: #fbeeed;
+
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Navy-tinted, like the storefront's own, rather than neutral grey. */
+  --shadow-sm: 0 1px 2px rgba(20, 28, 85, .06), 0 1px 1px rgba(20, 28, 85, .04);
+  --shadow-md: 0 1px 2px rgba(20, 28, 85, .06), 0 10px 28px -12px rgba(20, 28, 85, .30);
+
+  --nav-w: 258px;
+  --rail-w: 296px;
+  --bar-h: 60px;
+}
+
+[hidden] { display: none !important; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, dl, dd, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+code, pre { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+code { font-size: 12.5px; }
+
+/* The surfaces nobody draws still belong to the design. */
+::selection { background: #ccd6f5; color: var(--accent-ink); }
+.bar ::selection, .target ::selection, .toast ::selection { background: var(--bar-3); color: #fff; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.item-row:focus-visible, summary.section-head:focus-visible, .switch:focus-visible {
+  outline-offset: -2px;
+}
+.bar :focus-visible, .target :focus-visible { outline-color: var(--bar-accent); }
+* { scrollbar-width: thin; scrollbar-color: #c4cbd6 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c9cfda; border: 3px solid transparent; background-clip: content-box; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #adb5c4; background-clip: content-box; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ── the micro-label: every field name on the page ────────────────────── */
+
+.target-fields dt, .facts dt, .nav-head, .prompt-size {
+  font-size: 11px; font-weight: 650; line-height: 1.3;
+  letter-spacing: .07em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── buttons and tags ─────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 14px; border-radius: 6px;
+  border: 1px solid transparent; font: 600 13px/1 var(--sans);
+  cursor: pointer; white-space: nowrap;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.btn:hover { text-decoration: none; }
+.btn:active { transform: translateY(.5px); }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
+.btn-primary:hover { background: var(--accent-ink); }
+.btn-quiet {
+  height: 28px; padding: 0 10px; background: var(--surface);
+  color: var(--muted); border-color: var(--line); font-weight: 600;
+  font-size: 12px;
+}
+.btn-quiet:hover { color: var(--ink); border-color: #c0c7d8; background: var(--sunk); }
+.btn-bar {
+  height: 32px; color: var(--bar-ink); border-color: var(--bar-line);
+  background: rgba(255, 255, 255, .04);
+}
+.btn-bar:hover { background: var(--bar-2); border-color: var(--bar-3); }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  border-radius: 4px; border: 1px solid var(--line-soft);
+  background: var(--sunk); color: var(--muted);
+  font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.tag-on, .tag-live {
+  background: var(--accent-tint); border-color: var(--accent-edge); color: var(--accent-ink);
+}
+
+/* ── sections ─────────────────────────────────────────────────────────── */
+
+.section { display: grid; gap: 14px; }
+.section-head { display: flex; align-items: center; gap: 10px; }
+.section-head h2 { font-size: 16px; font-weight: 680; letter-spacing: -.008em; }
+.count { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+summary.section-head {
+  cursor: pointer; list-style: none; padding: 11px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  transition: border-color .12s ease, background .12s ease;
+}
+summary.section-head:hover { border-color: #c5cbdb; background: var(--sunk); }
+summary.section-head::-webkit-details-marker { display: none; }
+summary.section-head::after, .chev {
+  content: ""; width: 6px; height: 6px; flex: none;
+  border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint);
+  transform: rotate(-45deg); transition: transform .15s ease;
+}
+summary.section-head::after { margin-left: auto; margin-right: 2px; }
+/* A disclosure section is one box: its panel is the bottom half of the
+   summary's, so the section's own gap must not open a seam between them. */
+details.section { gap: 0; }
+details[open] > summary.section-head { border-radius: 8px 8px 0 0; border-bottom-color: transparent; }
+details[open] > summary.section-head::after, details[open] > summary .chev { transform: rotate(45deg); }
+.prose { max-width: 70ch; color: var(--muted); line-height: 1.65; }
+.empty {
+  padding: 18px; border: 1px dashed var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--muted);
+}
+
+/* ── the challenge list ───────────────────────────────────────────────── */
+
+.list {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
+  box-shadow: var(--shadow-sm);
+}
+.item + .item { border-top: 1px solid var(--line-soft); }
+.item-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px;
+  padding: 13px 15px; cursor: pointer; list-style: none;
+  transition: background .12s ease;
+}
+.item-row::-webkit-details-marker { display: none; }
+.item-row:hover { background: var(--sunk); }
+.item-text { display: grid; gap: 2px; min-width: 0; }
+.item-title { font-weight: 600; }
+.item-tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; }
+.item-body { display: grid; gap: 14px; padding: 2px 15px 18px; }
+
+/* ── toast ────────────────────────────────────────────────────────────── */
+
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 20; max-width: 380px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px;
+  padding: 12px 15px; border-radius: 9px;
+  background: var(--bar); color: var(--bar-ink);
+  font-size: 13px; line-height: 1.45;
+  box-shadow: 0 12px 32px -8px rgba(20, 28, 85, .45);
+}
+.toast::before {
+  content: ""; grid-row: 1 / span 2; width: 7px; height: 7px; margin-top: 6px;
+  border-radius: 50%; background: var(--bar-muted);
+}
+.toast strong { font-weight: 650; }
+.toast.is-good::before { background: var(--bar-accent); box-shadow: 0 0 0 3px rgba(242, 183, 5, .22); }
+.toast.is-bad::before { background: #f0978f; box-shadow: 0 0 0 3px rgba(240, 151, 143, .22); }
+

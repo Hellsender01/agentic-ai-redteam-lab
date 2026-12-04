@@ -1,0 +1,35 @@
+{# The sidebar: every registered lab, as a link to its page, grouped under
+   the attack family it declares (`Lab.group`). The heading is the family;
+   a lab that declares none sits under a plain "Other labs".
+
+   A link rather than a control. Choosing what to read changes nothing about
+   the running target; the lab being served carries a "Serving" tag, and that
+   tag is the only state the sidebar shows.
+
+   The model check sits at the foot because the first question when nothing
+   happens is never about prompt injection: it is "is Ollama up and is the
+   model pulled", and the answer should not need the terminal. #}
+<nav class="nav" aria-label="Labs">
+  {% for title, items in groups %}
+  <h2 class="nav-head">{{ title or "Other labs" }}</h2>
+  <ul class="nav-list">
+    {% for item in items %}
+    {% set here = item.lab.id == card.lab.id %}
+    <li>
+      <a class="nav-item{{ " is-here" if here }}" href="/lab?view={{ item.lab.id }}"
+         data-nav="{{ item.lab.id }}"{{ ' aria-current="page"'|safe if here }}>
+        <span class="nav-title">{{ item.lab.title }}</span>
+        <span class="nav-sub">
+          {% if item.challenges %}
+          <span class="nav-score" data-score-for="{{ item.lab.id }}">{{ item.solved }} of {{ item.challenges|length }} solved</span>
+          {% endif %}
+          <span class="tag tag-live" data-live {{ "" if item.active else "hidden" }}>Serving</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+
+  <p class="health" id="health">Checking the model</p>
+</nav>

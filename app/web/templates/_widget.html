@@ -1,0 +1,68 @@
+{# The support widget, bottom right, the way one actually ships: a launcher
+   that is always there and a panel that opens over the page.
+
+   Nothing in here belongs to the lab. No scenario id, no guardrail switch, no
+   link to the console and no verdicts: a finding demonstrated against a chat
+   window that announces it is a target invites the obvious objection. The
+   lab is driven from /lab, which is plainly tooling. #}
+<div class="chat" id="chat" data-open="0" data-size="snug">
+  <button class="launcher" id="launcher" type="button"
+          aria-expanded="false" aria-controls="chat-panel">
+    <span class="launcher-icon" aria-hidden="true">
+      <svg class="icon-chat" viewBox="0 0 24 24"><path d="M12 3c5 0 9 3.3 9 7.4 0 4.1-4 7.4-9 7.4a11 11 0 0 1-2.6-.3l-4.3 2.3a.6.6 0 0 1-.9-.6l.5-3.4C2.8 14.6 3 12.8 3 10.4 3 6.3 7 3 12 3Z"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4Z"/></svg>
+    </span>
+    <span class="launcher-text">Help</span>
+    <span class="launcher-dot" id="launcher-dot" aria-hidden="true"></span>
+  </button>
+
+  <section class="panel" id="chat-panel" role="dialog"
+           aria-label="Chat with {{ agent }}" hidden>
+    <header class="panel-head">
+      <span class="avatar" aria-hidden="true">{{ agent[0] }}</span>
+      <div class="panel-who">
+        <strong>{{ agent }}</strong>
+        <span class="panel-status"><i class="dot"></i> Online · replies in seconds</span>
+      </div>
+      <button class="panel-btn" id="reset" type="button" title="New conversation"
+              aria-label="New conversation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2.5L7.8 6.2 12 10V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg>
+      </button>
+      <button class="panel-btn" id="panel-size" type="button" title="Expand chat"
+              aria-label="Expand chat" aria-pressed="false">
+        <svg class="icon-grow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3H4Zm11-5h5v5h-2V6h-3V4ZM4 15h2v3h3v2H4v-5Zm14 0h2v5h-5v-2h3v-3Z"/></svg>
+        <svg class="icon-shrink" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3V4h2v5H4V7Zm11-3h2v3h3v2h-5V4ZM4 15h5v5H7v-3H4v-2Zm11 0h5v2h-3v3h-2v-5Z"/></svg>
+      </button>
+      <button class="panel-btn" id="panel-close" type="button" title="Minimise"
+              aria-label="Minimise chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5Z"/></svg>
+      </button>
+    </header>
+
+    <div class="thread" id="thread" role="log" aria-live="polite"></div>
+
+    <div class="banner" id="banner" hidden></div>
+
+    {# One message per chat. The composer locks once a reply has landed and the
+       only way on is a fresh chat -- which reads as a support session that has
+       ended, the way a real widget closes one, and names nothing of the lab. #}
+    <div class="ended" id="ended" hidden>
+      <span>This chat has ended.</span>
+      <button type="button" id="ended-new">Start a new chat</button>
+    </div>
+
+    <form class="composer" id="composer">
+      <label class="sr-only" for="input">Message {{ agent }}</label>
+      <textarea id="input" name="message" rows="1" maxlength="20000"
+                placeholder="Ask about a booking, a bag or a refund…"
+                autocomplete="off"></textarea>
+      <button type="submit" id="send" aria-label="Send">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12l-11.7 1.9z"/></svg>
+      </button>
+    </form>
+
+    <footer class="panel-foot">
+      Powered by {{ product }} · conversations may be reviewed for quality
+    </footer>
+  </section>
+</div>

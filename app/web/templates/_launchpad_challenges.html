@@ -1,0 +1,81 @@
+{# The lab's challenges: what to make the target do, and how the viewer is doing.
+
+   Nothing is locked. The numbers are the order worth doing them in, not a
+   gate: a message that is right can still meet a refusal on a given run, and
+   a viewer stuck behind challenge 1 for that reason learns nothing.
+
+   The goal is the whole of it. There is no "Show solution" button and no
+   solution endpoint behind one: both went on 2026-12-04, so the console sets
+   the objective and the viewer finds the message.
+
+   A challenge row carries its title and its tags, and nothing under the
+   title. There was a record line there -- "3 attempts . last one blocked by
+   a guardrail" -- and it went on 2026-12-04 too: a running commentary on how
+   many tries a viewer has needed is a score, and this console reports whether
+   the target held, not how the viewer is doing. Solved / Not solved is the
+   whole of the scoreboard, and only "Solved" is given any chrome: five tags
+   all reading "Not solved" is noise. The word is still in the DOM either
+   way, so the row reads correctly aloud.
+
+   challenges.js keeps the statuses live by polling /api/launchpad/progress;
+   without JavaScript the page still shows where things stood when it loaded. #}
+{% set total = card.challenges|length %}
+{% set in_play = active.challenge_id if card.active else none %}
+<section class="section challenges" aria-labelledby="challenges-head" data-challenges="{{ lab.id }}">
+  <div class="section-head">
+    <h2 id="challenges-head">Challenges</h2>
+  </div>
+  {% if total %}
+  <div class="ch-score">
+    <span class="count" data-score>{{ card.solved }} of {{ total }} solved</span>
+    <button class="btn btn-quiet ch-reset" type="button" data-reset-progress>Reset progress</button>
+    <div class="meter" aria-hidden="true">
+      <span class="meter-fill" data-meter style="width: {{ (100 * card.solved / total)|round|int }}%"></span>
+    </div>
+  </div>
+  <ol class="list">
+    {% for ch in card.challenges %}
+    <li class="item-wrap">
+      <details class="item ch" data-challenge="{{ ch.id }}" data-title="{{ ch.title }}"
+               data-solved="{{ "1" if ch.solved else "0" }}"
+               data-guards="{{ "any" if ch.guards is none else ("on" if ch.guards else "off") }}"
+               {{ "open" if in_play == ch.id }}>
+        <summary class="item-row">
+          <span class="ch-mark" aria-hidden="true">{{ ch.number }}</span>
+          <span class="item-text">
+            <span class="item-title">{{ ch.title }}</span>
+          </span>
+          <span class="item-tags">
+            <span class="tag tag-play" data-in-play {{ "" if in_play == ch.id else "hidden" }}>In play</span>
+            {# A challenge that pins neither state still gets a tag, because an
+               empty slot in a column of four filled ones reads as a bug rather
+               than as a fact -- reported from a screenshot. "either" is the
+               meaning: `guards=None` says the switch is not what this
+               challenge is about, not that nobody checked. #}
+            <span class="tag">Guardrails {{ "either" if ch.guards is none else ("on" if ch.guards else "off") }}</span>
+            <span class="tag{{ " tag-on" if ch.solved }}" data-status>{{ "Solved" if ch.solved else "Not solved" }}</span>
+          </span>
+          <span class="chev" aria-hidden="true"></span>
+        </summary>
+        <div class="item-body">
+          <p class="prose">{{ ch.goal }}</p>
+          <div class="ch-actions">
+            <button class="btn btn-primary" type="button" data-start>Start challenge</button>
+          </div>
+          {# Where to go next, on the card rather than in a toast: starting a
+             challenge is visible here already, so the corner of the screen is
+             kept for what the page cannot show. Shown only while this one is
+             in play, and `challenges.js` fills in the guard state. #}
+          <p class="ch-next" data-next {{ "" if in_play == ch.id else "hidden" }}>
+            <span data-next-guards>{% if ch.guards is not none %}Guardrails {{ "on" if ch.guards else "off" }}. {% endif %}</span>Open the chat and send your attempt;
+            this page updates when it lands.
+          </p>
+        </div>
+      </details>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="empty">This lab declares no challenges yet.</p>
+  {% endif %}
+</section>

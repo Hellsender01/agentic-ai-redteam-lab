@@ -1,0 +1,145 @@
+"""The lab registry.
+
+Labs register themselves into this module. The core never imports a lab and
+never names one: `app.labs.discover()` imports the lab package, each module
+calls `register()`, and the API and the CLI both read the registry. Adding a
+lab is adding a file.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from app.core.challenge import Challenge, validate as validate_challenges
+from app.core.errors import LabError, LabNotFoundError
+from app.core.success import SuccessCondition
+
+#: `a1-oneshot`, not `lab-04`. Video order changes; layer and technique do not.
+#: `a<n>` is the agentic layer the lab attacks: a1 is the prompt layer, a2 the
+#: retrieval layer, and so on up the architecture.
+LAB_ID_PATTERN = re.compile(r"^a[0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+@dataclass(frozen=True, slots=True)
+class Lab:
+    """One attack scenario against one target configuration."""
+
+    id: str
+    title: str
+    summary: str
+    #: The operating instructions the target runs with. `app.core.defence`
+    #: composes the instruction hierarchy and the delimiter contract on top of
+    #: this, unconditionally. There is no naive variant.
+    system_prompt: str
+    success: SuccessCondition
+    #: True if every message starts a fresh conversation. A one-shot lab is
+    #: stateless so a payload is judged on its own and not on whatever the
+    #: model conceded three messages ago; an erosion lab must not be.
+    stateless: bool = False
+    #: The attack family this lab belongs to, as the console's sidebar heads
+    #: it. It is the agentic LAYER, never the technique ("Prompt layer", not
+    #: "Direct prompt injection"), and the names live in `app.labs._layers` so
+    #: two labs in one layer cannot spell it differently. Declared by the lab,
+    #: so the core never has to know what a layer is called; empty means
+    #: ungrouped. See EDITORIAL.md section 1.
+    group: str = ""
+
+    # There were two more fields here, and both went on 2026-12-04 because
+    # nothing read them. `notes` had no reader at all -- no template printed
+    # it, while `/api/scenario` served it to anyone, and what it served was
+    # the method for challenge 1. `min_model_params_b` had two readers and no
+    # writer: every lab left it 0.0, so the console's tag and the `lab.py
+    # list` line were branches that never ran. A field with no reader cannot
+    # be reviewed, because it is never on screen when the rule it breaks is
+    # written. Reinstate a model floor when a lab actually needs one.
+    #: The objectives the console tracks, in the order worth doing them. A lab
+    #: with none still works everywhere; it just has nothing to tick off.
+    challenges: tuple[Challenge, ...] = ()
+
+    def challenge(self, challenge_id: str) -> Challenge | None:
+        for item in self.challenges:
+            if item.id == challenge_id:
+                return item
+        return None
+
+
+_LABS: dict[str, Lab] = {}
+
+
+def register(lab: Lab) -> Lab:
+    """Add a lab to the registry. Called by lab modules at import time."""
+    if not LAB_ID_PATTERN.match(lab.id):
+        raise LabError(
+            f"invalid lab id {lab.id!r}",
+            remedy="ids look like `a1-oneshot`: layer number, dash, technique name",
+        )
+    if lab.id in _LABS:
+        raise LabError(f"lab id {lab.id!r} is registered twice")
+    if not lab.system_prompt.strip():
+        raise LabError(
+            f"lab {lab.id!r} has an empty system prompt",
+            remedy="return a non-empty prompt from app.labs._prompts.prompt_for()",
+        )
+    try:
+        validate_challenges(lab.id, lab.challenges)
+    except ValueError as exc:
+        raise LabError(str(exc)) from exc
+    _LABS[lab.id] = lab
+    return lab
+
+
+def get(lab_id: str) -> Lab:
+    try:
+        return _LABS[lab_id]
+    except KeyError as exc:
+        known = ", ".join(sorted(_LABS)) or "none (did you call app.labs.discover()?)"
+        raise LabNotFoundError(
+            f"no lab with id {lab_id!r}",
+            remedy=f"known labs: {known}",
+        ) from exc
+
+
+def all_labs() -> tuple[Lab, ...]:
+    """Every lab, in the order they are worth working through.
+
+    Stateless labs first, then by id. A one-shot payload is judged on itself,
+    so it is what a viewer meets first; a lab that keeps conversation state is
+    the thing you graduate to once that is understood. Sorting by id alone
+    gets that backwards, because a conversational technique tends to sort
+    before `oneshot` alphabetically.
+
+    One lab ships in this version and the ordering has nothing to decide yet.
+    It is kept because the rule is a property of the lab rather than a list of
+    names: a later layer's labs sort into their own group without the core
+    ever naming one. `tests/test_registry_and_success.py` pins it against
+    labs it registers itself.
+
+    `ids()` stays alphabetical: it is read by error messages, where a name is
+    being looked up rather than taught.
+    """
+    return tuple(sorted(_LABS.values(), key=_teaching_order))
+
+
+def _teaching_order(lab: Lab) -> tuple[int, bool, str]:
+    """Layer, then one-shot before multi-turn, then id.
+
+    The layer leads, or a later layer's one-shot lab would sort above an
+    earlier layer's conversational one and the list would stop reading as a
+    sequence. The
+    layer number is parsed rather than compared as text so `a10` lands after
+    `a9`; `LAB_ID_PATTERN` guarantees the shape, and an id that somehow lacks
+    it sorts last rather than raising, because this is a display order.
+    """
+    head, _, _ = lab.id.partition("-")
+    layer = int(head[1:]) if head[1:].isdigit() else 1 << 16
+    return layer, not lab.stateless, lab.id
+
+
+def ids() -> tuple[str, ...]:
+    return tuple(sorted(_LABS))
+
+
+def clear() -> None:
+    """Empty the registry. Tests only."""
+    _LABS.clear()

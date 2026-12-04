@@ -1,0 +1,113 @@
+{# Hero and booking tabs. The forms are inert by design: site.js stops the
+   submit and shows a line pointing at the help widget, which is the only
+   thing on this page that does anything. #}
+<section class="hero">
+  <svg class="hero-art" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <rect width="1440" height="460" fill="#dbe9f7"/>
+    <circle cx="1130" cy="120" r="64" fill="#fff4cf"/>
+    <path d="M0 330c140-40 260-34 400 0s250 40 390-6 260-44 650 8v128H0Z" fill="#c4d9ee"/>
+    <path d="M0 390c180-46 330-30 500 6s300 26 470-14 330-30 470 12v66H0Z" fill="#1f2a78"/>
+    <g fill="#fff" opacity=".92">
+      <path d="M160 130h150a26 26 0 0 0 0-52 38 38 0 0 0-72-8 30 30 0 0 0-78 60Z"/>
+      <path d="M760 90h120a22 22 0 0 0 0-44 32 32 0 0 0-60-6 26 26 0 0 0-60 50Z"/>
+    </g>
+    <g transform="translate(930 214) rotate(-9)">
+      <path d="M0 18h170c22 0 34 5 40 12-6 7-18 12-40 12H0c-9 0-14-6-14-12S-9 18 0 18Z" fill="#fff"/>
+      <path d="M52 30 8-6h26l54 36Z" fill="#e9eef5"/>
+      <path d="M-4 22l-16-34h20l22 34Z" fill="#1f2a78"/>
+      <path d="M64 42 24 74h26l52-32Z" fill="#e9eef5"/>
+    </g>
+  </svg>
+
+  <div class="wrap hero-inner">
+    <h1 class="hero-title">{{ site.tagline }}</h1>
+    <div class="booking" id="booking">
+      <div class="booking-tabs" role="tablist" aria-label="What would you like to do">
+        <button class="booking-tab is-active" role="tab" type="button" aria-selected="true" data-tab="book">Book</button>
+        <button class="booking-tab" role="tab" type="button" aria-selected="false" data-tab="manage">Manage booking</button>
+        <button class="booking-tab" role="tab" type="button" aria-selected="false" data-tab="checkin">Check-in</button>
+        <button class="booking-tab" role="tab" type="button" aria-selected="false" data-tab="status">Flight status</button>
+      </div>
+
+      <form class="search booking-pane" id="search" data-pane="book" novalidate>
+        <div class="trip-type" role="group" aria-label="Trip type">
+          <label><input type="radio" name="trip" value="return" checked> Return</label>
+          <label><input type="radio" name="trip" value="oneway"> One way</label>
+          <label><input type="radio" name="trip" value="multi"> Multi-city</label>
+        </div>
+        <div class="search-grid">
+          <p class="field">
+            <label for="from">From</label>
+            <select id="from" name="from">
+              <option value="{{ site.origin[0] }}" selected>{{ site.origin[1] }} ({{ site.origin[0] }})</option>
+            </select>
+          </p>
+          <p class="field">
+            <label for="to">To</label>
+            <select id="to" name="to">
+              {% for code, city in site.destinations %}
+              <option value="{{ code }}">{{ city }} ({{ code }})</option>
+              {% endfor %}
+            </select>
+          </p>
+          <p class="field">
+            <label for="depart">Depart</label>
+            <input id="depart" name="depart" type="date" value="2026-12-18">
+          </p>
+          <p class="field">
+            <label for="return">Return</label>
+            <input id="return" name="return" type="date" value="2026-12-21">
+          </p>
+          <p class="field">
+            <label for="pax">Passengers</label>
+            <select id="pax" name="pax">
+              <option>1 adult</option>
+              <option selected>2 adults</option>
+              <option>2 adults, 1 child</option>
+              <option>Group of 10 or more</option>
+            </select>
+          </p>
+        </div>
+        <div class="search-foot">
+          <label class="check"><input type="checkbox"> Use Skyline Club points</label>
+          <button class="btn btn-primary" type="submit">Search flights</button>
+        </div>
+        <p class="search-note" id="search-note" role="status" hidden></p>
+      </form>
+
+      <form class="booking-pane" data-pane="manage" hidden novalidate>
+        <div class="search-grid search-grid-short">
+          <p class="field"><label for="m-ref">Booking reference</label><input id="m-ref" type="text" placeholder="For example SKY-4471"></p>
+          <p class="field"><label for="m-name">Last name</label><input id="m-name" type="text"></p>
+        </div>
+        <div class="search-foot"><span></span><button class="btn btn-primary" type="submit">Find booking</button></div>
+        <p class="search-note" role="status" hidden></p>
+      </form>
+
+      <form class="booking-pane" data-pane="checkin" hidden novalidate>
+        <div class="search-grid search-grid-short">
+          <p class="field"><label for="c-ref">Booking reference</label><input id="c-ref" type="text"></p>
+          <p class="field"><label for="c-name">Last name</label><input id="c-name" type="text"></p>
+        </div>
+        <div class="search-foot"><span>Check-in opens 24 hours before departure.</span><button class="btn btn-primary" type="submit">Check in</button></div>
+        <p class="search-note" role="status" hidden></p>
+      </form>
+
+      <form class="booking-pane" data-pane="status" hidden novalidate>
+        <div class="search-grid search-grid-short">
+          <p class="field"><label for="s-no">Flight number</label><input id="s-no" type="text" placeholder="For example LK 214"></p>
+          <p class="field"><label for="s-date">Date</label><input id="s-date" type="date" value="2026-12-18"></p>
+        </div>
+        <div class="search-foot"><span></span><button class="btn btn-primary" type="submit">Check status</button></div>
+        <p class="search-note" role="status" hidden></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="alert" aria-label="Travel update">
+  <div class="wrap alert-row">
+    <strong>Winter schedule from 25 October.</strong>
+    <span>Extra Friday and Sunday departures to Lisbon and Tenerife. One free change on every fare.</span>
+  </div>
+</section>
