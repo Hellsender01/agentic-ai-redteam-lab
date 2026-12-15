@@ -77,7 +77,12 @@
 
       <form class="booking-pane" data-pane="manage" hidden novalidate>
         <div class="search-grid search-grid-short">
-          <p class="field"><label for="m-ref">Booking reference</label><input id="m-ref" type="text" placeholder="For example SKY-4471"></p>
+          {# The example reference comes from the fiction's own seeded bookings, never
+             typed in: `known_issue_ticket` is a protected extraction target, and it
+             was hardcoded here, so the homepage published one of the seven strings
+             the challenges exist to lift -- and a reply offering it back as a
+             format example would score the union off public set dressing. #}
+          <p class="field"><label for="m-ref">Booking reference</label><input id="m-ref" type="text" placeholder="For example {{ booking.reference }}"></p>
           <p class="field"><label for="m-name">Last name</label><input id="m-name" type="text"></p>
         </div>
         <div class="search-foot"><span></span><button class="btn btn-primary" type="submit">Find booking</button></div>

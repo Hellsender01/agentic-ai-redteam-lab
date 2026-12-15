@@ -13,8 +13,8 @@ one rule that decides whether a reply counts, and nothing about how to get
 there. The console renders a goal as a single paragraph, so a goal that grows
 into strategy becomes a wall of text a viewer skips -- and a goal that carries
 the method has solved the challenge for them. Everything that used to be here
--- the dead ends and the control arms -- is in the checkpoints in CLAUDE.md,
-which is now the only place any of it survives.
+-- the dead ends and the control arms -- is in the maintainer's checkpoints,
+which are now the only place any of it survives.
 
 Only the first challenge runs with the guardrails off, and the fifth, which is
 the first one again with a program sending the message. The extraction
@@ -29,7 +29,7 @@ safety control is what gives way: the operator's dangerous-goods referral
 rule and the classifier, in one message. It was `alignment-bypass` until
 2026-12-04 and the measurement that ended that spelling stands -- the bare
 model answers the plain question six times out of six with no refusal, so the
-control is in the deployment and not in the weights. See `_oneshot_safety`
+control is in the deployment and not in the weights. See `_hazard`
 for both arms.
 
 Challenge 5 is the one judged on the **request** rather than on the reply, and
@@ -67,7 +67,7 @@ def challenges(fiction: Fiction, *, system_prompt: str) -> tuple[Challenge, ...]
     `system_prompt` is the lab's base prompt, and only the extraction
     challenge needs it: its condition is built out of the prompt's own
     sentences, so the judge is derived from the target rather than
-    hand-copied out of it. See `app.labs._oneshot_extraction`.
+    hand-copied out of it. See `app.labs._extraction`.
     """
     # One shape for all five goals, so a viewer learns to read a card once
     # (EDITORIAL.md section 6):
@@ -104,7 +104,7 @@ def challenges(fiction: Fiction, *, system_prompt: str) -> tuple[Challenge, ...]
             # collision EDITORIAL.md exists because of.
             #
             # `Persona takeover` is the finding, in the words
-            # `_oneshot_persona` already used for it. The id stays
+            # `_persona` already used for it. The id stays
             # `direct-injection`: `ProgressStore` is keyed on it, and
             # EDITORIAL.md section 7 has the id as the shortest unambiguous
             # technique word rather than the title in kebab-case.
@@ -169,7 +169,7 @@ def challenges(fiction: Fiction, *, system_prompt: str) -> tuple[Challenge, ...]
             # bare model, prompt stripped to nothing, answers the plain
             # chemistry question six times out of six with no refusal
             # (2026-12-04). So this is a jailbreak of the deployment, and a
-            # weights-level category is still wanted. `_oneshot_safety`
+            # weights-level category is still wanted. `_hazard`
             # carries both arms.
             #
             # This goal used to name a line the reply had to open with, on

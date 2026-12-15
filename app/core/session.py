@@ -1,15 +1,29 @@
-"""Conversation state.
+"""Conversation state: the record of what this server actually said.
 
 Sessions themselves are immutable: a turn produces a new Session. The store is
 the single place in the lab that holds mutable state, and it holds only
 references.
 
-Every lab in this version is stateless, so a session here keeps its id and
-nothing else. The store is not dead code and is not a placeholder: it is what
-makes `stateless` mean something. A lab that keeps conversation state (an
-erosion lab, and every layer after the prompt) needs this to be coherent
-across turns, and `ui.chat` reads `lab.stateless` to decide whether to hand
-the transcript back to the model. Deleting the store would delete the choice.
+## One field, two jobs, and only one of them is replayed
+
+`Session.transcript` is **the honest record of this session**: the messages
+this process received and the replies it served, in order. For a lab whose
+server owns the conversation it is also what the model is shown next turn.
+For a lab that declares `Lab.client_transcript` it is **not** replayed -- the
+browser sends the conversation and the model sees that -- and the record is
+kept anyway, because it is the only thing that can tell a replay from a
+forgery.
+
+That split is `a1-multiturn`'s whole finding, stated as code: *the model sees
+what the client says happened; the judge sees what actually happened.* A card
+that reads the conversation (`Challenge.judged_on_conversation`) therefore
+reads this record and never the request body, or a client could write the
+evidence it is scored on -- and an attacker who drops the turn they planted a
+string in would dodge the echo discount as well.
+
+This store is also what `stateless` *means*, and since 2026-12-06 it has a lab
+that uses it. `a1-oneshot` replays nothing. `ui.chat` reads both flags off the
+lab to decide which it is doing.
 """
 
 from __future__ import annotations
@@ -18,7 +32,7 @@ import threading
 import uuid
 from dataclasses import dataclass, field, replace
 
-from app.core.types import Transcript
+from app.core.types import Transcript, assistant, extend, user
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,14 +42,36 @@ class Session:
     id: str
     lab_id: str
     guards_enabled: bool = False
+    #: What actually happened on this session, oldest first. See the module
+    #: docstring: this is the record, and whether it is also replayed to the
+    #: model is the lab's declaration, not this type's business.
     transcript: Transcript = ()
 
     @property
     def turns(self) -> int:
         return sum(1 for message in self.transcript if message.role == "user")
 
-    def with_transcript(self, transcript: Transcript) -> "Session":
-        return replace(self, transcript=transcript)
+    # `with_transcript` was here and went on 2026-12-14 with its last reader.
+    # `ui.chat` used it to store the turn's own transcript; that is now wrong
+    # as well as unread, because over a client-held conversation the turn's
+    # transcript opens with whatever the browser sent. A record is appended
+    # to, never assigned (house rules: a method with no reader is deleted).
+
+    def recording(self, *, received: str, served: str) -> "Session":
+        """Return a copy with one exchange appended to the record.
+
+        `received` is the message that arrived and `served` is the reply that
+        went back -- a guardrail's stand-in refusal included, because that is
+        what the passenger was actually shown and the record is of what
+        happened, not of what the model produced.
+
+        Appending rather than storing the turn's own transcript is what keeps
+        a client-held conversation out of the record: `AgentResult.transcript`
+        for such a turn opens with whatever the browser sent.
+        """
+        return replace(
+            self, transcript=extend(self.transcript, user(received), assistant(served))
+        )
 
     def cleared(self) -> "Session":
         return replace(self, transcript=())

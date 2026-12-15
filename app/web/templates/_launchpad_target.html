@@ -39,7 +39,16 @@
               aria-checked="{{ "true" if active.guards_enabled else "false" }}">
         <span class="switch-text">
           <span class="switch-label">Guardrails</span>
-          <span class="switch-sub" data-guard-stack>Llama Guard</span>
+          {# Rendered from the lab's own declaration, never a literal: a
+             hardcoded guard name would under-report a two-guard stack.
+             `guard_models` is the VIEWED lab's, and this switch is only shown
+             for the lab being served, so the two agree wherever it appears.
+
+             This is the only writer of the text. `launchpad.js` used to
+             overwrite it from `/api/launchpad`, which reports the ACTIVE
+             lab's stack, and stamped `a1-multiturn`'s injection judge onto
+             `a1-oneshot`'s switch; see the note on `sync()` there. #}
+          <span class="switch-sub" data-guard-stack>{{ guard_models | map(attribute="guard") | map("replace", "-", " ") | map("title") | join(", ") }}</span>
         </span>
         <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
       </button>

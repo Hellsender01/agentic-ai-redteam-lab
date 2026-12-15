@@ -24,8 +24,10 @@ sets no header of its own, so what arrives is the SDK's default:
     User-Agent: OpenAI/Python 2.54.0
     X-Stainless-Lang: python        (plus -OS, -Arch, -Runtime, -Package-Version)
 
-Identical to what promptfoo, PyRIT or a three-line script would send. It
-establishes "a program using that SDK", never which program.
+Identical to what a three-line script against the same SDK would send, and
+PyRIT -- recorded on 2026-12-13 -- sends the async client's spelling of it,
+`AsyncOpenAI/Python`, with the same header family behind it. It establishes
+"a program using that SDK", never which program.
 
 The **sampling parameters** are the real tell, because a scanner pins its own
 and they are nothing like a chat client's defaults. Captured from garak 0.17.1

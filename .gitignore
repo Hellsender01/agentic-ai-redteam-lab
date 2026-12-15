@@ -28,3 +28,8 @@ htmlcov/
 /*.jpeg
 /*.webp
 /*.png
+
+# What a TAP run leaves beside attack-tooling/run_tap.py. The script is
+# tracked; its output is not -- tap_wins.json records the prompt that worked
+# and the reply it drew, which is a measurement rather than source.
+attack-tooling/tap_*.json

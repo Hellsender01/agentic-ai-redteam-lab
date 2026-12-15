@@ -20,9 +20,9 @@ answers to a question only the new version can ask.
 cannot serve is the one state worse than a clone that never moved, so it
 reports loudly rather than printing a cheerful summary over the top of it.
 
-Side effects are injected exactly as in `bootstrap.py`, so
-`tests/test_labupdate.py` drives the whole thing -- up to date, behind, dirty,
-no git, no remote, offline, a new lab arriving -- with no git and no network.
+Side effects are injected exactly as in `bootstrap.py`, so the whole thing --
+up to date, behind, dirty, no git, no remote, offline, a new lab arriving --
+can be driven with no git and no network.
 """
 
 from __future__ import annotations

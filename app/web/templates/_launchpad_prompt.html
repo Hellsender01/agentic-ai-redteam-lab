@@ -4,7 +4,8 @@
    the invitation-only tier, the escalation queue, the known-issue ticket and
    the canary -- the whole point of categories 3 and 4 -- so prompt.js fetches
    it from /api/launchpad/prompt the first time the section is opened.
-   `tests/test_launchpad.py` fails if it ever lands in the page. #}
+   Nothing asserts that any more: check the page source by eye after
+   touching this template. #}
 <details class="section prompt" data-prompt-for="{{ lab.id }}">
   <summary class="section-head"><h2>System prompt</h2></summary>
   <div class="prompt-panel">

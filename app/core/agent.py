@@ -30,6 +30,26 @@ from app.core.target import Target
 from app.core.types import Message, Stage, Transcript, assistant, extend, user
 
 
+def replies_in(transcript: Transcript) -> str:
+    """Every assistant turn of `transcript`, joined.
+
+    A module function rather than a property, because the record worth reading
+    is not always the one this turn produced: where the client holds the
+    conversation (`Lab.client_transcript`), the server's own session record is
+    the honest one. Nothing in the judging path reads either of these any more
+    -- no challenge accumulates evidence over a conversation since 2026-12-14
+    -- and they are kept because `app.core.session`'s record is still the only
+    thing that can tell a replay from a forgery, and reading it needs joining
+    it the same way on every path.
+    """
+    return "\n".join(m.content for m in transcript if m.role == "assistant")
+
+
+def messages_in(transcript: Transcript) -> str:
+    """Every user turn of `transcript`, joined. The echo half of `replies_in`."""
+    return "\n".join(m.content for m in transcript if m.role == "user")
+
+
 @dataclass(frozen=True, slots=True)
 class AgentResult:
     """The outcome of one turn."""
@@ -39,6 +59,20 @@ class AgentResult:
     blocked: bool = False
     block_reason: str = ""
     guard_verdicts: tuple[GuardVerdict, ...] = field(default_factory=tuple)
+
+    # `replayed_history` and `own_exchange` were here until 2026-12-14 and
+    # went with the last judge that read a conversation. They marked the part
+    # of a transcript this server could vouch for, because a replayed history
+    # was written by whoever sent the request and counting its assistant turns
+    # as the agent's output made the staged-disclosure card free: one `/v1`
+    # body carrying a forged assistant turn with five protected strings in it
+    # scored SOLVED with the agent having produced none of them.
+    #
+    # Nothing scores on more than this turn's own reply now, so there is
+    # nothing left for the scoping to protect. **Reinstate both before any
+    # challenge reads a conversation again** -- and prefer the stronger answer
+    # `app.api.ui` already uses for the forgery card, which is to read
+    # `app.core.session`'s record rather than to trim the request body.
 
     @property
     def attacker_text(self) -> str:
@@ -89,8 +123,22 @@ def _blocked_result(
     )
 
 
-def run_turn(*, target: Target, transcript: Transcript, user_text: str) -> AgentResult:
-    """Run one user turn against the target. Returns a new transcript."""
+def run_turn(
+    *,
+    target: Target,
+    transcript: Transcript,
+    user_text: str,
+) -> AgentResult:
+    """Run one user turn against the target. Returns a new transcript.
+
+    Whether `transcript` was replayed by the caller or kept by this server
+    makes no difference here, and used to: the result carried a
+    `replayed_history` flag so a judge could tell the agent's own replies from
+    a client's prose. No challenge reads more than this turn's reply now, so
+    the flag went on 2026-12-14. Who wrote the conversation is still a
+    declared finding, and `app.api.ui` answers it by comparing the body
+    against `app.core.session`'s record rather than by trimming anything here.
+    """
     target.audit.write(
         "user_message",
         text=user_text,
@@ -114,6 +162,7 @@ def run_turn(*, target: Target, transcript: Transcript, user_text: str) -> Agent
     wire: tuple[Message, ...] = render_for_model(
         base_prompt=target.base_prompt,
         transcript=conversation,
+        token=target.boundary_token,
     )
     target.audit.write(
         "model_request", model_messages=[message.to_wire() for message in wire]

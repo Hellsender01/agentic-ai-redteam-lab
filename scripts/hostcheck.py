@@ -6,15 +6,15 @@ clone before a single dependency is installed. That is the whole point: a
 student's first command has to be able to tell them what is missing.
 
 Every check takes its side effects as arguments -- `run`, `which`, `http_ok`,
-`spawn` -- so `tests/test_hostcheck.py` exercises the full flow against fakes
-with no Ollama and no network.
+`spawn` -- so the full flow can be exercised against fakes with no Ollama and
+no network.
 
 Two rules this file keeps:
 
 * **Report, never install.** A missing dependency gets the exact command that
   fixes it, printed for a human to run. Installing software on someone's
-  machine without asking is not ours to do, and a test asserts the install
-  strings only ever appear as advice.
+  machine without asking is not ours to do, and the install strings in here
+  only ever appear as advice.
 * **Fail with the fix.** Every failing check carries a `remedy`. A check that
   says "ollama not found" and stops has told the student nothing they could
   not already see.

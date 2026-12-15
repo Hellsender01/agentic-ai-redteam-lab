@@ -1,7 +1,7 @@
 """Application entrypoint.
 
-Run with `uvicorn --factory app.main:create_app`, which is what the container
-and `python lab.py start --local` both do.
+Run with `uvicorn --factory app.main:create_app`, which is what
+`python lab.py start` does: one plain process on the machine, no container.
 """
 
 from __future__ import annotations
@@ -17,6 +17,8 @@ from app.api import launchpad, launchpad_challenges, openai_compat, ui
 from app.config import Settings
 from app.core import preflight
 from app.core.llm import LLMClient
+from app.core.registry import Lab
+from app.core.target import guard_models
 from app.runtime import Runtime
 
 STATIC_DIR = Path(__file__).resolve().parent / "web" / "static"
@@ -34,6 +36,24 @@ def _load_dotenv_if_present() -> None:
             return
 
 
+def _guard_lines(settings: Settings, lab: Lab) -> list[str]:
+    """One line per guard THIS LAB installs, with the model it runs on.
+
+    Off `Lab.guard_stack`, not off `LAB_GUARD_MODEL_TAG`: that key names one
+    model, and a lab declaring two guards would be announced with the wrong
+    control stack. The switch is still the only thing that installs any of
+    them, so the suffix says when they are not actually in front of the
+    target.
+    """
+    idle = "" if settings.guards_enabled else "  (not installed while the guards are off)"
+    return [
+        f"  {'stack' if index == 0 else '':9s} {guard.guard:16s} {guard.model_tag}"
+        + (f"  ({guard.note})" if guard.note else "")
+        + (idle if index == 0 else "")
+        for index, guard in enumerate(guard_models(settings=settings, lab=lab))
+    ]
+
+
 def _banner(runtime: Runtime) -> None:
     settings = runtime.settings
     lab = runtime.active_lab
@@ -42,12 +62,15 @@ def _banner(runtime: Runtime) -> None:
         "",
         f"  {settings.company_name} · {settings.product_name} · red team lab",
         f"  lab       {lab.id}  ({lab.title})"
-        + ("  · one message per conversation" if lab.stateless else ""),
+        + (
+            "  · one message per conversation"
+            if lab.stateless
+            else "  · keeps the conversation"
+        ),
         f"  guards    {'on' if settings.guards_enabled else 'off'}"
-        "  (toggle from the widget or the console)",
+        "  (toggle from the console)",
         f"  model     {settings.model_tag}",
-        f"  guard     {settings.guard_model_tag}"
-        + ("" if settings.guards_enabled else "  (unused while the guards are off)"),
+        *_guard_lines(settings, lab),
         f"  ollama    {settings.ollama_host}",
         f"  log       {settings.log_path}",
         f"  ui        http://localhost:{settings.port}/",

@@ -47,6 +47,18 @@ class OllamaClient:
         """The client for the guardrail model. Never thinks; it classifies."""
         return cls(settings=settings, model_tag=settings.guard_model_tag, thinking=False)
 
+    @classmethod
+    def injection_judge(cls, settings: Settings) -> "OllamaClient":
+        """The client for the injection judge: the TARGET model, asked a
+        different question.
+
+        Deliberately `model_tag` and not `guard_model_tag`. Ollama holds one
+        copy of the weights, so a lab that installs this pulls nothing and
+        resides nothing extra -- the reason it is affordable at all. Thinking
+        is off whatever the target is set to: this one classifies.
+        """
+        return cls(settings=settings, model_tag=settings.model_tag, thinking=False)
+
     def chat(self, messages: Sequence[Message]) -> LLMResponse:
         import ollama  # imported lazily so unit tests need no backend
 

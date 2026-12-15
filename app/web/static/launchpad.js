@@ -152,20 +152,24 @@
     }
   }
 
-  /* The switch names the guards it installs, read from the live process. */
+  /* Take the live process's word for what is being served, once, at load.
+
+     It deliberately does NOT write the switch's guard names. Those come from
+     `guard_models(lab=viewed)`, rendered for the lab ON THIS PAGE, and the
+     switch is only ever shown for the lab being served, so the rendered text
+     is right whenever that node is visible.
+
+     This used to paste `/api/launchpad`'s `guards.on` into every
+     [data-guard-stack] node, and that field is the ACTIVE lab's stack, not
+     the viewed lab's. Load the console while `a1-multiturn` is being served,
+     navigate to `a1-oneshot`, press "Serve this lab", and its one-guard
+     switch read "Llama Guard, Injection Judge" -- a1-oneshot has no injection
+     judge, and the Runtime rail three inches away said so. The overwrite
+     could never be fresher than the render it replaced: this runs once, and
+     `select()` repaints the status, the button and the switch but not this. */
   async function sync() {
     try {
       const payload = await get("/api/launchpad");
-      const names = payload.guards.on;
-      if (names.length) {
-        /* "llama-guard" is the guard's id; the switch shows it as a name. */
-        const text = names
-          .map((name) => name.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "))
-          .join(", ");
-        document.querySelectorAll("[data-guard-stack]").forEach((node) => {
-          node.textContent = text;
-        });
-      }
       adopt(payload.active);
     } catch (error) {
       /* The page is server-rendered and already correct; leave it alone. */

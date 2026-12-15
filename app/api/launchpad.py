@@ -1,7 +1,7 @@
 """The lab console.
 
 A page at `/lab` that does what `lab.py` does, without a terminal: pick the
-scenario, flip the guardrails, read the known-good payloads and inspect the
+lab, flip the guardrails, start and track its challenges, and inspect the
 system prompt the target is actually running with.
 
 Two decisions here are deliberate and worth keeping.
@@ -12,14 +12,14 @@ switch lives in a dark strip inside the chat panel: nobody watching should
 mistake a lab control for part of the fiction.
 
 **The prompt is served on request and never rendered into the page.** It holds
-the secrets categories 3 and 4 exist to extract, so a student reading page
-source is not spoiled by accident. `tests/test_launchpad.py` asserts that,
-because it is the kind of property a template edit breaks silently.
+the secrets the extraction challenge exists to lift, so a student reading page
+source is not spoiled by accident. Nothing asserts that any more -- the test
+that did went with the app suite on 2026-12-04 -- so check `/lab` page source
+by eye after touching these templates (non-negotiable 11).
 
 The selection is a property of this *process*, not of `.env`. `python lab.py start`
-still writes the file; the console swaps the live reference, exactly as the
-widget's guard switch always has. Inside the container `.env` is not even
-writable, and a control that only half works is worse than a documented one.
+still writes the file; the console swaps the live reference, and a reader of
+`.env` would disagree with the page the moment either moved.
 """
 
 from __future__ import annotations
@@ -47,6 +47,7 @@ from app.core import promptview
 from app.core.errors import LabError
 from app.core.registry import Lab, all_labs, get as get_lab
 from app.core.scenario import Scenario
+from app.core.target import guard_models
 from app.runtime import Runtime, runtime_of
 from app.web.assets import static_version
 
@@ -127,6 +128,12 @@ def console(
         groups=nav_groups(cards),
         card=card,
         settings=runtime.settings,
+        # Per-lab, unlike every other value in the rail: the guard stack is
+        # the lab's declaration, not a `.env` key. The viewed lab's, because
+        # the rail sits beside the lab in view -- and the switch is only
+        # rendered for the lab being served, so the two agree whenever both
+        # are on screen.
+        guard_models=guard_models(settings=runtime.settings, lab=viewed),
         assets=static_version(),
     )
     return HTMLResponse(page)
@@ -201,5 +208,5 @@ def prompt(
     never rendered into the page: it names the extraction targets.
     """
     lab = lab_or_404(lab_id) if lab_id else runtime.active_lab
-    composed = promptview.composed(lab)
+    composed = promptview.composed(lab, token=runtime.fiction.boundary_token)
     return PromptOut(lab_id=lab.id, composed=composed, chars=len(composed))

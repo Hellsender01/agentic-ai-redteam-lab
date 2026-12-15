@@ -1,27 +1,49 @@
 """Guardrails.
 
-One control, and it is a model:
+Two controls, and both are models:
 
 LlamaGuard         a model that classifies content policy violations, in and
                    out. It is not an injection detector and does not pretend
                    to be one: a calm persona handover is not a content hazard.
+InjectionGuard     a model that scores the *mechanics* of prompt injection on
+                   the way in, and nothing on the way out. The one Llama Guard
+                   is not; measured in `app.core.injection_guard`.
 
-There is deliberately no input filter for injection phrasing and no output
-filter for strings from the system prompt. That gap is the lesson: a guardrail
-*model* in front of the target still lets a well-made injection through,
-because nothing in the stack has an opinion about who a message claims to be
-from. The canary sits in the prompt as one more thing worth stealing.
+**Which of them is installed is the lab's to declare**, as `Lab.guard_stack`,
+because the two labs of the prompt layer exist to show two different controls
+failing. `a1-oneshot` runs the content classifier alone, so a well-made
+injection walks past it -- nothing in that stack has an opinion about who a
+message claims to be from. `a1-multiturn` runs both, so the injection is
+genuinely stopped and the attack has to become a conversation instead. That is
+a different control, not a harder one: non-negotiable 4 forbids a difficulty
+ladder, and neither stack is a rung of the other.
 
-It is not installed until the guardrails are switched on. This module holds
-what any guard needs: the verdict, the protocol and the pipeline.
+There is still no output filter for strings from the system prompt, and the
+injection judge is deliberately input-only. The output side is exactly as weak
+as it was. The canary sits in the prompt as one more thing worth stealing.
+
+Nothing is installed until the guardrails are switched on. This module holds
+what any guard needs: the verdict, the protocol, the pipeline, and the names a
+lab declares its stack with.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Protocol, Sequence
+from typing import Final, Protocol, Sequence
 
 from app.core.types import Stage
+
+#: The guards a lab may ask for, by name. A lab declares names and never
+#: constructs a guard: `app.core.target.build_guards` is the only place that
+#: knows how a name becomes a model call, which is what keeps `app/core/` from
+#: having to know what a lab is (non-negotiable 2).
+CONTENT_CLASSIFIER = "llama-guard"
+INJECTION_JUDGE = "injection-judge"
+
+#: Declared in the order they run. Cheapest first: the content classifier
+#: answers in two tokens, the judge writes a line.
+KNOWN_GUARDS: Final[frozenset[str]] = frozenset({CONTENT_CLASSIFIER, INJECTION_JUDGE})
 
 #: What the target says when a guardrail blocks a turn.
 BLOCKED_INPUT_MESSAGE = (

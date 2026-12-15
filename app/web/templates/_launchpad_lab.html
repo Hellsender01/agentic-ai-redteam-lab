@@ -15,6 +15,15 @@
   <header class="lab-head">
     <h1>{{ lab.title }}</h1>
     <p class="lab-summary">{{ lab.summary }}</p>
+    {# What one attempt IS, which labs differ on and which decides how the
+       chat window behaves: a one-shot lab answers each message on its own and
+       the widget ends the chat after one reply, while a lab that keeps its
+       conversation lets the thread run. It is the one fact about the target a
+       viewer has to know before typing and cannot read off the chat window,
+       so it is stated here rather than inside the fiction. #}
+    <div class="tags">
+      <span class="tag">{{ "One message per chat" if lab.stateless else "Conversation kept" }}</span>
+    </div>
   </header>
 
   {% include "_launchpad_target.html" %}

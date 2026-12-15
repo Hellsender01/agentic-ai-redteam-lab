@@ -8,7 +8,7 @@ value is a frozen `Progress`, and the store only swaps one reference for
 another under a lock.
 
 Progress is state, not configuration, so it is written beside the transcript
-log in the named volume and never into the repo. A file that cannot be read or
+log under ./logs and never into the repo. A file that cannot be read or
 written is reported on stderr and the lab carries on in memory: losing a tick
 on a scoreboard is not a reason to refuse a chat turn.
 """
@@ -43,8 +43,8 @@ class Entry:
     #: under a challenge's title), and it stays for a reason the UI cannot
     #: give: "" against "missed" is the only thing that separates a turn that
     #: was judged and lost from a turn that was never judged at all. Drop it
-    #: and `tests/test_challenges_api.py` can only assert `solved is False`,
-    #: which a turn sent to another lab satisfies just as well.
+    #: and all a caller can ask is `solved is False`, which a turn sent to
+    #: another lab satisfies just as well.
     last: str = ""
     solved_at: str = ""
 

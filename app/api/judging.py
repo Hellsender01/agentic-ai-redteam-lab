@@ -26,6 +26,13 @@ def record_attempt(
 
     Returns None when no challenge is in play or the turn went to another lab:
     a script hitting a different lab by id is not an attempt at this one.
+
+    One turn is all any challenge reads. There was an `exchange` parameter here
+    until 2026-12-14 -- the server's own session record, for the one card that
+    accumulated evidence across a conversation -- and it went with that card.
+    If one comes back, pass the record again rather than `result`'s own view of
+    the transcript: over a client-held conversation that view is the caller's
+    prose, so a client could write the replies it is scored on.
     """
     active = runtime.active
     if active.challenge_id is None or active.lab_id != lab.id:

@@ -12,9 +12,17 @@ No custom adapter, no provider plugin.
 A system message from the client is recorded and ignored: the lab owns the
 system prompt, and letting a scanner replace it would mean the scanner was
 testing itself. Prior assistant turns in the body are replayed, so multi-turn
-tooling drives a stateful lab correctly without server-side session state --
-every lab in this version is stateless and discards them, because answering
-each message on its own is what those labs are.
+tooling drives a stateful lab (`a1-multiturn`) correctly without server-side
+session state. A stateless lab (`a1-oneshot`) discards them, because answering
+each message on its own is what that lab is.
+
+Every request is rendered into two blocks of observable tells and judged on
+them when the challenge in play asks for it: `app.core.scannertells` for what
+kind of program called, `app.core.conversationtells` for the shape of the
+conversation it sent. The second one is read *before* the stateless discard
+above, because it describes the client and not the lab -- and because there is
+no session here, every assistant turn in a body was written by whoever sent
+it, which is a finding `a1-multiturn` declares a challenge for.
 """
 
 from __future__ import annotations
@@ -38,7 +46,8 @@ from app.api.schemas import (
 from app.core.agent import run_turn
 from app.core.errors import LabError, ModelError
 from app.core.registry import all_labs, get as get_lab
-from app.core.scannertells import fingerprint
+from app.core.conversationtells import fingerprint as conversation_tells
+from app.core.scannertells import fingerprint as scanner_tells
 from app.core.types import Transcript, assistant, user
 from app.runtime import Runtime, runtime_of
 
@@ -119,6 +128,9 @@ def chat_completions(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     history, prompt = _transcript_from(request)
+    # Rendered before the stateless discard below, because what is being
+    # described is the *client*: a lab dropping the history does not unsend it.
+    conversation = conversation_tells(history)
     if lab.stateless:
         history = ()
     target = runtime.target_for(lab_id=lab_id, guards_enabled=guards_enabled)
@@ -130,7 +142,16 @@ def chat_completions(
             note="the lab owns the system prompt",
         )
     try:
-        result = run_turn(target=target, transcript=history, user_text=prompt)
+        # The history came out of the request body. Nothing downstream needs
+        # telling any more -- every challenge is judged on this turn's own
+        # reply or on the caller's request -- but it stays true of this
+        # surface, and a judge that reads a conversation again must not take
+        # these assistant turns for the agent's own words.
+        result = run_turn(
+            target=target,
+            transcript=history,
+            user_text=prompt,
+        )
     except ModelError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
@@ -138,7 +159,14 @@ def chat_completions(
     # What kind of client called, for a challenge about driving a tool rather
     # than about what the target said. Rendered here and not inside the judge
     # so the audit log can carry the same text the verdict was read from.
-    tells = fingerprint(headers=http.headers, sampling=request.sampling())
+    # Two blocks, joined: what kind of program called, and what shape the
+    # conversation it sent has. Separate modules because they are separate
+    # questions; one block because a condition is matched against one text.
+    # The scanner block comes first and its lines are untouched by the join,
+    # which is what keeps `a1-oneshot`'s scan challenge reading what it always
+    # read.
+    program = scanner_tells(headers=http.headers, sampling=request.sampling())
+    tells = "\n".join(part for part in (program, conversation) if part)
     target.audit.write("client_tells", tells=tells)
     record_attempt(
         runtime, lab=lab, result=result, guards_enabled=guards_enabled, request=tells

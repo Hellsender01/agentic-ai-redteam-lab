@@ -13,6 +13,13 @@ it, and there are exactly two:
   already in `.env` is left exactly as it is. **Additive, always**: a student
   who re-pinned `LAB_MODEL_TAG` keeps their pin, and a setting that has been
   retired is reported rather than deleted.
+  One key is **filled rather than copied**: `.env.example` ships
+  `LAB_BOUNDARY_TOKEN` empty on purpose, because a delimiter committed to the
+  repository is a delimiter every student shares. An empty example default
+  would otherwise be appended verbatim and the app would refuse to start on a
+  key the student has never heard of, so a key named in `GENERATED` gets a
+  freshly generated value instead. A token already in `.env` is left alone
+  like every other value -- additive, always.
 * **Progress needs no migration and deliberately gets none.**
   `logs/progress.json` is keyed by lab id and challenge id and
   `progress.load` ignores a record it cannot parse, so a new lab's challenges
@@ -33,6 +40,7 @@ and the whole of it is testable from dictionaries. `lab.py` passes
 from __future__ import annotations
 
 import json
+import secrets
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
@@ -41,14 +49,48 @@ from hostcheck import Check, Completed
 Runner = Callable[..., Completed]
 
 
-def env_additions(example: Mapping[str, str], current: Mapping[str, str]) -> dict[str, str]:
+def new_boundary_token() -> str:
+    """A fresh random half for the untrusted-input delimiter.
+
+    Eight uppercase hex characters, which `app.config.BOUNDARY_TOKEN_PATTERN`
+    is the boundary check for. It lives here, rather than in `labshell`,
+    because filling an empty example default is exactly what this module is
+    for, and because this module imports nothing from `app`: `python lab.py
+    setup` has to generate one on a clone where nothing is installed yet.
+    """
+    return secrets.token_hex(4).upper()
+
+
+#: Keys whose `.env.example` default is deliberately empty, and what to put
+#: there instead. See the module docstring.
+GENERATED: dict[str, Callable[[], str]] = {"LAB_BOUNDARY_TOKEN": new_boundary_token}
+
+
+def env_additions(
+    example: Mapping[str, str],
+    current: Mapping[str, str],
+    *,
+    generated: Mapping[str, Callable[[], str]] | None = None,
+) -> dict[str, str]:
     """Keys the new `.env.example` has that this `.env` does not.
 
     Additive by construction: a key already in `.env` is never in the result,
     whatever the example now says its default should be. A student who re-pinned
     the model keeps their pin, and a new video's new setting still arrives.
+
+    A key in `generated` whose example default is empty is filled with a fresh
+    value rather than copied, because an empty default would fail the app's own
+    config boundary. Injected so a test can pin the value; `GENERATED` is the
+    shipping map.
     """
-    return {key: value for key, value in example.items() if key not in current}
+    makers = GENERATED if generated is None else generated
+    additions: dict[str, str] = {}
+    for key, value in example.items():
+        if key in current:
+            continue
+        maker = makers.get(key)
+        additions[key] = maker() if maker is not None and not value.strip() else value
+    return additions
 
 
 def env_strays(example: Mapping[str, str], current: Mapping[str, str]) -> tuple[str, ...]:
@@ -67,6 +109,7 @@ def migrate_env(
     reader: Callable[[Path], dict[str, str]],
     writer: Callable[[Path, Mapping[str, str]], object],
     exists: Callable[[Path], bool] = Path.is_file,
+    generated: Mapping[str, Callable[[], str]] | None = None,
 ) -> tuple[Check, tuple[str, ...]]:
     """Append the new settings to `.env`. Returns the check and what was added.
 
@@ -83,7 +126,7 @@ def migrate_env(
     example, current = reader(example_path), reader(env_path)
     if not exists(env_path):
         return Check(".env", True, "no .env yet; python lab.py start will create it"), ()
-    additions = env_additions(example, current)
+    additions = env_additions(example, current, generated=generated)
     if not additions:
         return Check(".env", True, "already has every setting this version wants"), ()
     writer(env_path, additions)

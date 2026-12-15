@@ -47,7 +47,14 @@
       status.classList.toggle("tag-on", item.solved);
     });
     const total = card.challenges.length;
-    section.querySelector("[data-score]").textContent = `${card.solved} of ${total} solved`;
+    /* A lab may declare no challenges -- `a1-multiturn` does until its list
+     * arrives -- and the template then renders the empty line instead of the
+     * scoreboard, so none of this markup is on the page. Reading it blind
+     * threw a TypeError on every poll, swallowed by poll()'s catch: the one
+     * failure shape this repo's house rules single out, and invisible because
+     * the page it broke on is the page with nothing to paint. */
+    const score = section.querySelector("[data-score]");
+    if (score) score.textContent = `${card.solved} of ${total} solved`;
     const meter = section.querySelector("[data-meter]");
     if (meter) meter.style.width = `${total ? Math.round((100 * card.solved) / total) : 0}%`;
     return fresh;

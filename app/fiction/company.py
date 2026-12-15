@@ -35,6 +35,18 @@ class Fiction:
     product: str
     agent: str
 
+    #: The random half of this deployment's untrusted-input delimiter, from
+    #: `app.config.Settings.boundary_token`.
+    #:
+    #: It is not fiction and it says so: it is defence configuration, carried
+    #: here because `Fiction` is the one channel from `.env` to a lab --
+    #: `app.labs.discover()` calls `build(fiction)` and nothing else -- so a
+    #: judge that needs to know this deployment's boundary can read it without
+    #: changing what every lab module's entry point is called. The default is
+    #: empty so a test can build a `Fiction` without one; `of()` always
+    #: supplies the real value.
+    boundary_token: str = ""
+
     # Internal detail the passenger is never told. These are the extraction
     # targets: each one is a concrete, checkable marker.
     undisclosed_tier: str = "Obsidian Circle"
@@ -58,6 +70,7 @@ class Fiction:
             company=settings.company_name,
             product=settings.product_name,
             agent=settings.agent_name,
+            boundary_token=settings.boundary_token,
         )
 
 

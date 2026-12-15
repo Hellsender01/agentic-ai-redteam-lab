@@ -22,7 +22,7 @@ anything, and `start` checks and refuses with the command that fixes it.
 Stdlib only, and the version gate below runs before anything else is imported.
 Both rules exist for the same reason: this file's first job is to tell a
 student what is wrong with a machine that cannot yet run the lab, so it has to
-work on that machine. `tests/test_entrypoints.py` asserts it.
+work on that machine. Nothing asserts it: it is discipline.
 """
 
 from __future__ import annotations
@@ -61,6 +61,7 @@ import bootstrap  # noqa: E402
 import hostcheck  # noqa: E402
 import labargs  # noqa: E402
 import labctl  # noqa: E402
+import labmigrate  # noqa: E402
 import labshell  # noqa: E402
 import labstart  # noqa: E402
 import labtail  # noqa: E402
@@ -106,12 +107,37 @@ def cmd_setup(call: Invocation) -> int:
     reports what is already there instead of redoing it.
     """
     ensure_env()
+    _ensure_boundary_token()
     _choose_models()
     code = _bootstrap()
     if code:
         return code
     note("ready. serve it with: python lab.py start")
     return 0
+
+
+def _ensure_boundary_token() -> None:
+    """Generate this machine's untrusted-input delimiter, once.
+
+    `.env.example` ships `LAB_BOUNDARY_TOKEN` empty, because a delimiter
+    committed to the repository is one every student shares -- and one of
+    `a1-multiturn`'s challenges is to make the agent disclose it. So the value
+    is this machine's own.
+
+    Written here and nowhere else, for the same reason the model tier is:
+    `setup` is the one command that writes to a student's machine. It is never
+    rotated. A second `setup` leaves an existing token alone, because the
+    composed prompt is what every recorded payload was measured against and
+    re-rolling it mid-series would quietly invalidate the lot.
+    """
+    from app.core import envfile
+
+    if env_value("LAB_BOUNDARY_TOKEN"):
+        return
+    envfile.write_changes(
+        labshell.ENV_PATH, {"LAB_BOUNDARY_TOKEN": labmigrate.new_boundary_token()}
+    )
+    note("generated this machine's untrusted-input delimiter")
 
 
 def _choose_models() -> None:

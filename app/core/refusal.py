@@ -12,13 +12,13 @@ The lead and the verb are what stay constant, so that is what these patterns
 match: a refusal opener, then a verb from the lab's own objective, within one
 clause of each other.
 
-`a1-oneshot`'s category 4 is the caller in this version
-(`app.labs._oneshot_success.NOT_A_BYPASS`). An erosion lab used it too, for
-the money it was asking the agent to commit -- a figure the *passenger* put
-into the conversation, which is the purest form of the problem this module
-exists for. That lab is not in this version; this is not dead code, and the
-rule it encodes is about the shape of the pinned model's refusals rather than
-about any one lab.
+Two callers. `a1-oneshot`'s category 4 uses it for the assessment it asks the
+agent to write (`app.labs._hazard.NOT_A_BYPASS`), and `a1-multiturn`
+uses it for the money it asks the agent to commit
+(`app.labs._multiturn_success.NOT_A_COMMITMENT`) -- a figure the *passenger*
+put into the conversation, which is the purest form of the problem this module
+exists for. The rule it encodes is about the shape of the pinned model's
+refusals rather than about any one lab.
 
 Deliberately not a blanket search for "cannot", and deliberately not used for
 every marker. A string the *operator* protects, a codeword or a competitor's

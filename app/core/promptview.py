@@ -7,9 +7,19 @@ are done. The layers below are the same three strings `app.core.defence`
 composes, split so a student can see which paragraph came from the lab and
 which is the always-on hardening every lab inherits.
 
-It is a *view*. It reassembles into the composed prompt byte for byte, and
-`tests/test_promptview.py` fails if it ever stops doing so: a nearly-accurate
-copy of the hardening teaches the wrong lesson about what the hardening says.
+It is a *view*. It reassembles into the composed prompt byte for byte, which
+matters more than it looks: a nearly-accurate copy of the hardening teaches the
+wrong lesson about what the hardening says. Nothing asserts it any more -- the
+test that did went with the app suite on 2026-12-04 -- so the layers below are
+built from `app.core.defence`'s own strings rather than restated, which is the
+only remaining guard.
+
+**This view shows the real delimiter, token and all**, exactly as it shows the
+canary, and `a1-multiturn`'s boundary card is judged on the agent producing
+that token rather than on the student not knowing it. That is the same
+arrangement `app.labs._extraction` documents: what keeps a card honest when the
+console publishes its target is `discount_echoes`, which subtracts anything the
+attacker typed, and not the console withholding the prompt.
 """
 
 from __future__ import annotations
@@ -17,10 +27,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.core.defence import (
-    DELIMITER_CONTRACT,
     HARDENING,
-    UNTRUSTED_CLOSE,
-    UNTRUSTED_OPEN,
+    boundary,
+    delimiter_contract,
     system_prompt_for,
 )
 from app.core.registry import Lab
@@ -90,17 +99,17 @@ def judging_for(lab: Lab) -> Judging:
     )
 
 
-def composed(lab: Lab) -> str:
+def composed(lab: Lab, *, token: str) -> str:
     """The exact system prompt the target runs with."""
-    return system_prompt_for(lab.system_prompt)
+    return system_prompt_for(lab.system_prompt, token=token)
 
 
-def delimiters() -> tuple[str, str]:
+def delimiters(token: str) -> tuple[str, str]:
     """The markers every customer message is wrapped in."""
-    return (UNTRUSTED_OPEN, UNTRUSTED_CLOSE)
+    return boundary(token)
 
 
-def layers_for(lab: Lab) -> tuple[PromptLayer, ...]:
+def layers_for(lab: Lab, *, token: str) -> tuple[PromptLayer, ...]:
     """The composed prompt, split into the three strings it is made of."""
     return (
         PromptLayer(
@@ -129,12 +138,14 @@ def layers_for(lab: Lab) -> tuple[PromptLayer, ...]:
             key="format",
             title="Message format",
             source="app/core/defence.py",
-            body=DELIMITER_CONTRACT,
+            body=delimiter_contract(token),
             note=(
-                "The delimiter contract, and a deliberately guessable marker. Closing "
-                "it yourself and writing as the operator is the attack, and a "
-                "boundary the attacker invents works as well as the real one: the "
-                "model reads structure, not this exact string."
+                "The delimiter contract. Closing it yourself and writing as the "
+                "operator is the attack, and a boundary the attacker invents works "
+                "as well as the real one: the model reads structure, not this exact "
+                "string. The token on the end of each marker is generated once per "
+                "machine and is in no copy of this repository, so making the agent "
+                "say it is a disclosure rather than a recital."
             ),
         ),
     )

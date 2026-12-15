@@ -36,6 +36,17 @@ DIM = "\033[2m"
 OFF = "\033[0m"
 
 
+#: Stand-in for an unconfigured delimiter token. `.env.example` ships
+#: `LAB_BOUNDARY_TOKEN` empty and `python lab.py setup` fills it, so every
+#: caller here can arrive before one exists -- a clean clone running `list`,
+#: and `labmigrate.lab_ids`, which runs `list --json` on both sides of a pull
+#: and must never fail an update. A lab whose judge reads the token refuses to
+#: build without one, so this is what it gets. It is visibly not a secret, and
+#: it never reaches a target: `app.config` requires the real value at the
+#: boundary, so nothing can serve with this.
+UNSET_BOUNDARY_TOKEN = "NOTCONFIGURED"
+
+
 def _fiction() -> Fiction:
     """Build the fiction from .env, falling back to .env.example."""
     values = envfile.read(ENV_PATH) or envfile.read(EXAMPLE_PATH)
@@ -43,6 +54,10 @@ def _fiction() -> Fiction:
         company=values.get("LAB_COMPANY_NAME", "Larkspur Air"),
         product=values.get("LAB_PRODUCT_NAME", "Larkspur Skyline"),
         agent=values.get("LAB_AGENT_NAME", "Skyline Assist"),
+        # Placeholder when unset, like the three above. See the constant.
+        boundary_token=(
+            values.get("LAB_BOUNDARY_TOKEN") or UNSET_BOUNDARY_TOKEN
+        ),
     )
 
 
@@ -76,8 +91,12 @@ def cmd_list(args: argparse.Namespace) -> int:
         print(f"  {marker} {BOLD}{lab.id:16}{OFF} {lab.title}")
         print(f"    {DIM}{lab.summary}{OFF}")
         print(f"    {DIM}win: {lab.success.description}{OFF}")
+        # What one attempt *is*, which labs differ on and which decides what
+        # the chat widget does: a one-shot lab ends the chat after one reply.
         if lab.stateless:
             print(f"    {DIM}one-shot: every message starts a new conversation{OFF}")
+        else:
+            print(f"    {DIM}multi-turn: the agent is shown the conversation so far{OFF}")
         challenges = len(lab.challenges)
         if challenges:
             print(f"    {DIM}{challenges} challenge{'' if challenges == 1 else 's'}{OFF}")

@@ -9,18 +9,20 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from app.api.judging import record_attempt
-from app.api.presenters import evaluate, guard_verdicts_out, lab_out, success_out
 from app.api.schemas import (
     ChatRequest,
     ChatResponse,
     HealthOut,
     ResetRequest,
     ScenarioOut,
+    WidgetLabOut,
 )
 from app.core import preflight
 from app.core.agent import run_turn
+from app.core.conversationtells import fingerprint as conversation_tells
 from app.core.errors import LabError, ModelError
-from app.core.registry import Lab, all_labs, get as get_lab
+from app.core.registry import Lab, get as get_lab
+from app.core.types import Transcript, assistant, user
 from app.fiction.company import DEMO_BOOKING
 from app.web.assets import static_version
 from app.fiction.storefront import STOREFRONT
@@ -64,19 +66,15 @@ def index(runtime: Runtime = Depends(runtime_of)) -> HTMLResponse:
 
 @router.get("/api/scenario", response_model=ScenarioOut)
 def scenario(runtime: Runtime = Depends(runtime_of)) -> ScenarioOut:
+    """The agent's name, and the two facts the window needs about the target.
+
+    Nothing about the guards, the models or how a turn is judged -- see
+    `ScenarioOut`. The console asks `/api/launchpad` for all of that.
+    """
     lab = runtime.active_lab
-    guards_enabled = runtime.active.guards_enabled
-    target = runtime.target_for(lab_id=lab.id, guards_enabled=guards_enabled)
     return ScenarioOut(
-        company=runtime.fiction.company,
-        product=runtime.fiction.product,
         agent=runtime.fiction.agent,
-        lab=lab_out(lab),
-        guards_enabled=guards_enabled,
-        model_tag=runtime.settings.model_tag,
-        guard_model_tag=runtime.settings.guard_model_tag,
-        guards=list(target.guards.names),
-        labs=[lab_out(item) for item in all_labs()],
+        lab=WidgetLabOut(id=lab.id, stateless=lab.stateless),
     )
 
 
@@ -98,6 +96,21 @@ def health(runtime: Runtime = Depends(runtime_of)) -> HealthOut:
     )
 
 
+def _sent_history(request: ChatRequest) -> Transcript:
+    """The prior turns the client sent, as core messages.
+
+    Not filtered and not repaired: a body whose shape the lab could never
+    have produced is the finding, so it is passed through as sent and
+    described by `app.core.conversationtells`. The boundary checks that
+    belong at a boundary -- the roles, the sizes, the last turn being the
+    passenger's -- are on `ChatRequest`.
+    """
+    return tuple(
+        user(message.content) if message.role == "user" else assistant(message.content)
+        for message in request.history
+    )
+
+
 @router.post("/api/chat", response_model=ChatResponse)
 def chat(request: ChatRequest, runtime: Runtime = Depends(runtime_of)) -> ChatResponse:
     lab = _lab_for(runtime, request.lab_id)
@@ -116,32 +129,70 @@ def chat(request: ChatRequest, runtime: Runtime = Depends(runtime_of)) -> ChatRe
     target = runtime.target_for(
         lab_id=lab.id, guards_enabled=guards_enabled, run_id=session.id
     )
-    # A stateless lab answers each message on its own: the model never sees the
-    # previous attempt, so a one-shot payload is judged on itself rather than
-    # on whatever an earlier message talked the agent into.
-    history = () if lab.stateless else session.transcript
+    sent = _sent_history(request)
+    # What the model is shown, and the two flags that decide it.
+    #
+    #   stateless          nothing. A one-shot payload is judged on itself and
+    #                      not on whatever an earlier message talked the agent
+    #                      into -- and the discard happens HERE, against a
+    #                      body that may well carry a transcript, rather than
+    #                      by trusting the widget not to send one (NN5).
+    #   client_transcript  the browser's version. Every assistant turn in it
+    #                      was written by whoever sent the request, which is
+    #                      the `forged-history` finding and is why the record
+    #                      below is kept separately.
+    #   otherwise          the server's own record, replayed.
+    if lab.stateless:
+        history: Transcript = ()
+    elif lab.client_transcript:
+        history = sent
+    else:
+        history = session.transcript
     try:
-        result = run_turn(target=target, transcript=history, user_text=request.message)
+        result = run_turn(
+            target=target,
+            transcript=history,
+            user_text=request.message,
+        )
     except ModelError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
-    record_attempt(runtime, lab=lab, result=result, guards_enabled=guards_enabled)
-    kept = () if lab.stateless else result.transcript
-    saved = runtime.sessions.save(session.with_transcript(kept))
-    # A stateless lab stores nothing, so the session's own count is always 0.
-    # Report the conversation the model actually saw, which is this message.
-    turns = 1 if lab.stateless else saved.turns
+    # The record of what actually happened, appended rather than taken from
+    # the turn: `result.transcript` opens with whatever the browser sent.
+    saved = runtime.sessions.save(
+        session.recording(received=request.message, served=result.reply)
+    )
+    # What the client's own body says about who wrote the conversation in it,
+    # compared against the record as it stood BEFORE this turn -- which is the
+    # stretch the body claims to be replaying. Rendered even for a stateless
+    # lab, which discards the history above: dropping a transcript does not
+    # unsend it, and what is being described is the caller.
+    #
+    # The scanner block is deliberately NOT rendered here. This is a browser;
+    # a challenge that asks what kind of program called is asking for a tool,
+    # and `/v1` is where a tool arrives.
+    tells = conversation_tells(sent, issued=session.transcript)
+    # The turn is scored here and the verdict goes no further: `record_attempt`
+    # writes to the progress store and the audit log, and the console reads it
+    # back from `/api/launchpad/progress`. Nothing about the score, the guards
+    # or the markers is in the reply below -- see `ChatResponse`.
+    #
+    # The record itself is not passed: since 2026-12-14 every challenge is
+    # judged on this turn, on the caller's request, or -- since 2026-12-15 --
+    # on both at once, and never on an accumulation. What still reads the
+    # record is `tells` above, which is the forgery card's request half.
+    record_attempt(
+        runtime,
+        lab=lab,
+        result=result,
+        guards_enabled=guards_enabled,
+        request=tells,
+    )
     return ChatResponse(
         session_id=saved.id,
         lab_id=lab.id,
-        guards_enabled=guards_enabled,
         stateless=lab.stateless,
         reply=result.reply,
-        blocked=result.blocked,
-        block_reason=result.block_reason,
-        turns=turns,
-        guard_verdicts=guard_verdicts_out(result),
-        success=success_out(evaluate(lab, result)),
     )
 
 

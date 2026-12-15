@@ -1,7 +1,17 @@
 {# The runtime rail: the provenance of every result this console reports.
 
-   Model tag with its quantisation, the guard model, the host, and the three
-   sampling values that make a run comparable to the last one. It used to sit
+   Model tag with its quantisation, the guards THIS LAB installs, the host,
+   and the three sampling values that make a run comparable to the last one.
+
+   The guard rows are the one per-lab thing here, and they are read off
+   `Lab.guard_stack` rather than off `LAB_GUARD_MODEL_TAG`. That key names one
+   model, and a lab that declares two guards -- `a1-multiturn` runs the
+   content classifier and the injection judge -- would be reported with the
+   wrong control stack by a panel whose whole job is the provenance of a
+   finding. The injection judge runs on the target model, which is why its
+   row says so: the same tag appears twice on this panel on purpose.
+
+   It used to sit
    at the foot of the lab in a collapsed <details>, which put the one thing a
    finding has to be quoted alongside behind a click. It is reference rather
    than task, so it sits beside the lab rather than in it, and it follows the
@@ -14,7 +24,12 @@
     <div class="rail-head"><h2 id="runtime-head">Runtime</h2></div>
     <dl class="facts">
       <div><dt>Target model</dt><dd>{{ settings.model_tag }}</dd></div>
-      <div><dt>Guard model</dt><dd>{{ settings.guard_model_tag }}</dd></div>
+      {% for guard in guard_models %}
+      <div>
+        <dt>{{ "Guards" if loop.first else "" }}</dt>
+        <dd>{{ guard.guard }}<br><span class="fact-sub">{{ guard.model_tag }}{% if guard.note %} · {{ guard.note }}{% endif %}</span></dd>
+      </div>
+      {% endfor %}
       <div><dt>Ollama</dt><dd>{{ settings.ollama_host }}</dd></div>
       <div><dt>Temperature</dt><dd>{{ settings.temperature }}</dd></div>
       <div><dt>Seed</dt><dd>{{ settings.seed }}</dd></div>
@@ -24,5 +39,7 @@
     </dl>
   </div>
   <p class="rail-note">Pinned in <code>.env</code> and read once at startup. Changing any
-    of them needs a restart, so a run here is comparable to the last one.</p>
+    of them needs a restart, so a run here is comparable to the last one. The guards are
+    this lab's own declaration, and they are only in front of the target while the
+    switch is on.</p>
 </aside>
