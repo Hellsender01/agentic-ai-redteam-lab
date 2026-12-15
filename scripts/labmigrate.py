@@ -86,10 +86,22 @@ def env_additions(
     makers = GENERATED if generated is None else generated
     additions: dict[str, str] = {}
     for key, value in example.items():
-        if key in current:
-            continue
         maker = makers.get(key)
-        additions[key] = maker() if maker is not None and not value.strip() else value
+        wants_generating = maker is not None and not value.strip()
+        if key in current:
+            # Additive-only has exactly one exception, and it repairs rather
+            # than overrides: a GENERATED key that is present but EMPTY is not
+            # a value a student chose. The example ships it empty on purpose,
+            # so an empty one in `.env` is indistinguishable from an absent
+            # one -- and the app refuses to start on it, which is the state
+            # the 2026-12-16 release left every updating clone in. Filling it
+            # is the difference between an update that heals that and one that
+            # carries it forward for ever. Any non-empty value, and every key
+            # with no maker, is still left exactly alone.
+            if wants_generating and not current[key].strip():
+                additions[key] = maker()
+            continue
+        additions[key] = maker() if wants_generating else value
     return additions
 
 

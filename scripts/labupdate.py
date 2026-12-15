@@ -27,6 +27,7 @@ can be driven with no git and no network.
 
 from __future__ import annotations
 
+import importlib
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -40,6 +41,7 @@ for _candidate in (str(SCRIPTS), str(REPO_ROOT)):
 
 import hostcheck  # noqa: E402
 import labgit  # noqa: E402
+import labhandoff  # noqa: E402
 import labmigrate  # noqa: E402
 from hostcheck import Check, Completed, Report  # noqa: E402
 
@@ -140,9 +142,14 @@ def update(
         return Outcome(**{**pending, "report": Report(tuple(checks)), "stashed": stashed})
 
     env_path, example_path = repo / ".env", repo / ".env.example"
-    migrated, added = labmigrate.migrate_env(
-        env_path, example_path, reader=reader, writer=writer, exists=exists
-    )
+    handed = labhandoff.post_pull(runner, python, repo)
+    if handed is not None:
+        migrated, added = handed
+    else:
+        _reloaded_migration()
+        migrated, added = labmigrate.migrate_env(
+            env_path, example_path, reader=reader, writer=writer, exists=exists
+        )
     checks.append(migrated)
     strays = labmigrate.env_strays(reader(example_path), reader(env_path))
 
@@ -162,6 +169,40 @@ def update(
     checks.append(_prepared(prepare))
     after = labmigrate.lab_ids(runner, venv_python(), labctl)
     return Outcome(report=Report(tuple(checks)), **settled, labs_after=after)
+
+
+def _reloaded_migration() -> None:
+    """Re-read `labmigrate` from the tree the fast-forward has just written.
+
+    **The fallback** for when `labhandoff.post_pull` could not get an answer
+    out of a child. It is strictly weaker: a reload fixes the migration's
+    rules but still runs them inside a process that imported everything else
+    before the pull. The child is the real answer; this is what keeps a clone
+    that cannot spawn one no worse off than it was.
+
+    **An update runs the code it is updating.** Without this, `migrate_env`
+    below is the OLD version's, so a key the new version wants *generated*
+    rather than copied gets the example's default -- and for a default that is
+    deliberately empty, `.env` gains a key with no value and the app refuses
+    to start at its own config boundary. That is the one failure an additive
+    migration exists to prevent, and it shipped: see the 2026-12-16
+    checkpoint. `lab_ids` already crosses this seam in a child process for the
+    same reason and says so; the migration beside it did not.
+
+    Best effort, and loud when it fails: the clone is already fast-forwarded,
+    so finishing with the old rules beats dying on a half-updated tree -- but
+    the student is told which rules ran, because a silent fallback here is a
+    `.env` nobody suspects.
+    """
+    try:
+        importlib.reload(labmigrate)
+    except Exception as exc:  # noqa: BLE001 - any import failure means "keep the old one"
+        print(
+            "  warning: could not re-read scripts/labmigrate.py after the pull "
+            f"({exc}); .env was migrated with the previous version's rules. "
+            "If the lab will not start, run: python lab.py setup",
+            file=sys.stderr,
+        )
 
 
 def _prepared(prepare: Callable[[], int]) -> Check:

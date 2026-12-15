@@ -61,6 +61,7 @@ import bootstrap  # noqa: E402
 import hostcheck  # noqa: E402
 import labargs  # noqa: E402
 import labctl  # noqa: E402
+import labhandoff  # noqa: E402
 import labmigrate  # noqa: E402
 import labshell  # noqa: E402
 import labstart  # noqa: E402
@@ -276,6 +277,31 @@ def _bootstrap() -> int:
     )
 
 
+def cmd_finish_update(call: Invocation) -> int:
+    """The post-pull work, run by the PREVIOUS version in a child process.
+
+    Internal and undocumented on purpose, and a permanent contract: see
+    `scripts/labhandoff.py` for why it may never be renamed. An update's
+    migration has to be performed by the version that knows what the new
+    settings are, and the process doing the updating is by definition the one
+    that does not.
+
+    Prints one JSON object on stdout and nothing else, because the caller
+    parses it; `note` and every human-facing line go to stderr. Returns 0 even
+    for a migration that failed -- the verdict travels in the JSON, and a
+    non-zero exit would make the caller discard a perfectly good answer and
+    fall back to its own older rules.
+    """
+    from app.core import envfile
+
+    print(
+        labhandoff.migration_report(
+            REPO_ROOT, reader=envfile.read, writer=envfile.write_changes
+        )
+    )
+    return 0
+
+
 def _preflight() -> int:
     """`start`'s gate: answers only, and the remedy is always one command."""
     report = hostcheck.readiness(
@@ -283,9 +309,41 @@ def _preflight() -> int:
         _model_tags(),
         env_value("LAB_OLLAMA_HOST", labshell.DEFAULT_OLLAMA),
     )
-    if report.ok:
-        return 0
-    return die("this machine is not ready to serve the lab:\n" + report.render())
+    if not report.ok:
+        return die("this machine is not ready to serve the lab:\n" + report.render())
+    return _config_answers()
+
+
+def _config_answers() -> int:
+    """Whether `.env` satisfies the app's own config boundary, before serving.
+
+    `hostcheck.readiness` answers for the MACHINE; this answers for the file.
+    It is the same question `app.config.load_settings` asks when uvicorn
+    imports the app -- except that there it arrives as a forty-line traceback
+    out of the server, *after* the banner has printed the URLs, so the lab
+    looks like it started and then died. A student cannot act on that. Asked
+    here it is one line naming one command, which is what non-negotiable 6
+    asks of `start`: checks with no actions, and never a bootstrap.
+
+    Measured 2026-12-16: an update from a version before `LAB_BOUNDARY_TOKEN`
+    left that key present and empty, and this is what the student saw instead
+    of a remedy. See `_reloaded_migration` in `scripts/labupdate.py` for why
+    the key was empty.
+
+    Read off `.env` rather than `os.environ`, because that is the file
+    `app.main` loads and the child is handed. Imported inside the function
+    like every other `app` import in this file: the version gate runs first,
+    and `lab.py` must stay importable on a clone where nothing is installed.
+    """
+    from app.config import load_settings
+    from app.core import envfile
+    from app.core.errors import ConfigError
+
+    try:
+        load_settings(envfile.read(labshell.ENV_PATH))
+    except ConfigError as exc:
+        return die(str(exc))
+    return 0
 
 
 def cmd_help(call: Invocation) -> int:
@@ -301,6 +359,7 @@ HANDLERS = {
     "reset": cmd_reset,
     "help": cmd_help,
     "list": lambda call: labctl.cmd_list(Namespace(json=False)),
+    labhandoff.POST_PULL_COMMAND: cmd_finish_update,
 }
 
 

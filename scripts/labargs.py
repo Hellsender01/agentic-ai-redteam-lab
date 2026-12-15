@@ -34,6 +34,12 @@ COMMANDS = ("setup", "start", "list", "logs", "reset", "update", "help")
 #: a command that exists.
 COMMAND_FLAGS = {"--update": "update", "--list": "list"}
 
+#: Commands the student is never told about and must never lose. The process
+#: that calls one is always the version BEFORE an update (see
+#: `labhandoff.POST_PULL_COMMAND`), so dropping a name here breaks the one hop
+#: it exists for, with nothing to catch it. Validated, never listed.
+INTERNAL_COMMANDS = ("finish-update",)
+
 
 class UsageError(Exception):
     """A command line that cannot be acted on. Carries what to do instead."""
@@ -119,7 +125,7 @@ def parse(argv: Sequence[str]) -> Invocation:
         else:
             extra.append(token)
 
-    if command not in COMMANDS:
+    if command not in COMMANDS + INTERNAL_COMMANDS:
         known = ", ".join(COMMANDS)
         raise UsageError(f"unknown command {command!r}. Try one of: {known}")
 
